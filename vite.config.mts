@@ -1,96 +1,33 @@
-import { UserConfig, defineConfig } from 'vite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createObsidianPluginConfig } from '@lemons_dev/lemons-obsidian-plugin-automation';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { viteStaticCopy } from 'vite-plugin-static-copy';
-import banner from 'vite-plugin-banner';
-import path from 'path';
-import { builtinModules } from 'node:module';
-import { getBuildBanner } from '@lemons_dev/lemons-obsidian-plugin-automation';
+import { defineConfig } from 'vite';
 import manifest from './manifest.json' with { type: 'json' };
 
-const entryFile = 'packages/obsidian/src/main.ts';
+const root = fileURLToPath(new URL('.', import.meta.url));
 
-export default defineConfig(async ({ mode }) => {
-	const { resolve } = path;
-	const prod = mode === 'production';
-	const outDir = prod ? 'dist' : `exampleVault/.obsidian/plugins/${manifest.id}`;
-
-	let plugins = [
-		svelte({
-			onwarn: (warning, handler) => {
-				// ignore certain warnings
-				if (warning.code === 'state_referenced_locally') {
-					return;
-				}
-
-				handler(warning);
-			},
-		}),
-		banner({
-			outDir: outDir,
-			content: getBuildBanner(prod ? 'Release Build' : 'Dev Build', version => version),
-		}),
-		viteStaticCopy({
-			targets: [
-				{
-					src: 'manifest.json',
-					dest: '.',
+export default defineConfig(({ mode }) =>
+	createObsidianPluginConfig({
+		root,
+		mode,
+		entry: 'packages/obsidian/src/main.ts',
+		plugins: [
+			svelte({
+				onwarn(warning, handler) {
+					if (warning.code !== 'state_referenced_locally') {
+						handler(warning);
+					}
 				},
-			],
-		}),
-	];
-
-	return {
-		plugins: plugins,
+			}),
+		],
 		resolve: {
 			alias: {
-				'meta-bind-core': path.resolve(__dirname, './packages/core'),
-				'meta-bind-obsidian': path.resolve(__dirname, './packages/obsidian'),
-				'meta-bind-publish': path.resolve(__dirname, './packages/publish'),
+				'meta-bind-core': path.join(root, 'packages/core'),
+				'meta-bind-obsidian': path.join(root, 'packages/obsidian'),
+				'meta-bind-publish': path.join(root, 'packages/publish'),
 			},
 		},
-		define: {
-			MB_VERSION: `"${manifest.version}"`,
-			MB_DEV_BUILD: !prod,
-			MB_DEBUG: false,
-		},
-		build: {
-			lib: {
-				entry: resolve(__dirname, entryFile),
-				name: 'main',
-				fileName: () => 'main.js',
-				formats: ['cjs'],
-			},
-			minify: prod,
-			target: 'es2022',
-			sourcemap: prod ? false : 'inline',
-			cssCodeSplit: false,
-			emptyOutDir: false,
-			outDir: outDir,
-			rolldownOptions: {
-				input: {
-					main: resolve(__dirname, entryFile),
-				},
-				output: {
-					entryFileNames: 'main.js',
-					assetFileNames: 'styles.css',
-				},
-				external: [
-					'obsidian',
-					'electron',
-					'@codemirror/autocomplete',
-					'@codemirror/collab',
-					'@codemirror/commands',
-					'@codemirror/language',
-					'@codemirror/lint',
-					'@codemirror/search',
-					'@codemirror/state',
-					'@codemirror/view',
-					'@lezer/common',
-					'@lezer/highlight',
-					'@lezer/lr',
-					...builtinModules,
-				],
-			},
-		},
-	} as UserConfig;
-});
+		define: { MB_VERSION: JSON.stringify(manifest.version), MB_DEV_BUILD: mode !== 'production', MB_DEBUG: false },
+	}),
+);

@@ -5,3 +5,6 @@ exampleVault
 main.js
 Publish.js
 LICENSE.txt
+dist
+artifacts
+bun.lock

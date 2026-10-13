@@ -24,6 +24,6 @@
 		"obsidian": "latest"
 	},
 	"devDependencies": {
-		"@lemons_dev/obsidian-js-engine-api": "https://github.com/mProjectsCode/obsidian-js-engine-plugin/releases/latest/download/obsidian-js-engine-api.tgz"
+		"@lemons_dev/obsidian-js-engine-api": "https://github.com/mProjectsCode/obsidian-js-engine-plugin/releases/download/0.3.6/obsidian-js-engine-api.tgz"
 	}
 }

@@ -9,41 +9,40 @@
 		"typecheck": "tsc -noEmit -skipLibCheck",
 		"test": "LOG_TESTS=false bun test --conditions=browser --conditions=development",
 		"test:log": "LOG_TESTS=true bun test --conditions=browser --conditions=development",
-		"format": "prettier --write --plugin prettier-plugin-svelte .",
-		"format:check": "prettier --check --plugin prettier-plugin-svelte .",
-		"lint": "eslint --max-warnings=0 packages/*/src/** --no-warn-ignored",
-		"lint:fix": "eslint --max-warnings=0 --fix packages/*/src/** --no-warn-ignored",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"lint": "eslint . --max-warnings=0 --report-unused-disable-directives",
+		"lint:fix": "eslint . --fix --max-warnings=0 --report-unused-disable-directives",
 		"svelte-check": "svelte-check --compiler-warnings \"state_referenced_locally:ignore\"",
-		"check": "bun run format:check && bun run typecheck && bun run svelte-check && bun run lint && bun run test",
-		"check:fix": "bun run format && bun run typecheck && bun run svelte-check && bun run lint:fix && bun run test",
+		"check": "bun run format:check && bun run typecheck && bun run typecheck:tools && bun run svelte-check && bun run lint && bun run test",
 		"clean": "rm -rf dist node_modules packages/*/node_modules bun.lock",
-		"release": "lemons-automation release"
+		"release": "bun run release:prepare",
+		"lint:review": "eslint . --config eslint.review.config.mjs",
+		"verify": "bun run check && bun run build && lemons-automation validate",
+		"release:prepare": "lemons-automation release:prepare",
+		"package": "lemons-automation package",
+		"typecheck:tools": "tsc --noEmit -p tsconfig.tools.json"
 	},
 	"keywords": [],
 	"author": "Moritz Jung",
 	"license": "GPL-3.0",
 	"devDependencies": {
-		"@eslint/js": "^8.57.1",
 		"@happy-dom/global-registrator": "^20.10.4",
-		"@lemons_dev/lemons-obsidian-plugin-automation": "^0.1.4",
-		"@sveltejs/vite-plugin-svelte": "^7.1.2",
-		"@types/bun": "^1.3.14",
-		"eslint": "^9.39.4",
-		"eslint-plugin-import-x": "^4.16.2",
-		"eslint-plugin-no-relative-import-paths": "^1.6.1",
-		"eslint-plugin-obsidianmd": "^0.3.0",
-		"eslint-plugin-only-warn": "^1.2.1",
+		"@lemons_dev/lemons-obsidian-plugin-automation": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/automation-v0.2.4/automation-v0.2.4.tgz",
+		"@sveltejs/vite-plugin-svelte": "7.1.2",
+		"@types/bun": "1.3.14",
+		"eslint": "9.39.4",
 		"eslint-plugin-svelte": "^3.19.0",
-		"prettier": "^3.8.4",
-		"prettier-plugin-svelte": "^4.1.1",
-		"svelte-check": "^4.6.0",
+		"prettier": "3.9.4",
+		"prettier-plugin-svelte": "4.1.1",
+		"svelte-check": "4.6.0",
 		"tslib": "^2.8.1",
-		"typescript": "^6.0.3",
-		"typescript-eslint": "8.59.3",
-		"vite": "^8.0.16",
-		"vite-plugin-banner": "^0.8.1",
-		"vite-plugin-static-copy": "^4.1.1",
-		"yaml": "^2.9.0"
+		"typescript": "6.0.3",
+		"vite": "8.1.3",
+		"yaml": "^2.9.0",
+		"@lemons_dev/eslint-config-obsidian": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/eslint-config-v0.1.4/eslint-config-v0.1.4.tgz",
+		"@types/node": "25.5.0",
+		"svelte": "5.56.3"
 	},
 	"private": true,
 	"workspaces": [
@@ -53,5 +52,10 @@
 	],
 	"trustedDependencies": [
 		"svelte-preprocess"
-	]
+	],
+	"packageManager": "bun@1.4.0",
+	"overrides": {
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.61.1"
+	}
 }

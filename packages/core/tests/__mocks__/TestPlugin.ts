@@ -65,8 +65,7 @@ export class TestMetaBind extends MetaBind<TestComponents> {
 
 	public inTestSetup: boolean = true;
 	public metadataManagerInternalUpdateSpy:
-		| Mock<(value: unknown, bindTarget: BindTargetDeclaration) => void>
-		| undefined;
+		Mock<(value: unknown, bindTarget: BindTargetDeclaration) => void> | undefined;
 
 	constructor() {
 		super();

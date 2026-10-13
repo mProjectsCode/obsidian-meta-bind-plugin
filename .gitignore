@@ -1,5 +1,5 @@
 # vscode
-.vscode 
+.vscode
 
 # Intellij
 *.iml
@@ -40,3 +40,5 @@ exampleVault/.obsidian/plugins/obsidian-meta-bind-plugin/*
 coverage/
 
 dist/
+/dist/
+/artifacts/
