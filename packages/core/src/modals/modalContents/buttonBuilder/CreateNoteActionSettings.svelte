@@ -2,7 +2,6 @@
 	import type { MetaBind } from 'meta-bind-core/src';
 	import type { CreateNoteButtonAction } from 'meta-bind-core/src/config/ButtonConfig';
 	import { ButtonStyleType } from 'meta-bind-core/src/config/ButtonConfig';
-
 	import Button from 'meta-bind-core/src/utils/components/Button.svelte';
 	import SettingComponent from 'meta-bind-core/src/utils/components/SettingComponent.svelte';
 	import Toggle from 'meta-bind-core/src/utils/components/Toggle.svelte';

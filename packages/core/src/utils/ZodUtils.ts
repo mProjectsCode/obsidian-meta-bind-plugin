@@ -4,7 +4,7 @@ import { ErrorLevel, MetaBindInternalError } from 'meta-bind-core/src/utils/erro
 import type { ZodError } from 'zod';
 import { z } from 'zod';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type,@typescript-eslint/explicit-function-return-type
+// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 export function zodFunction<T extends Function>() {
 	return z.custom<T>(val => {
 		return typeof val === 'function';
@@ -12,7 +12,6 @@ export function zodFunction<T extends Function>() {
 }
 
 export function oneOf<K1 extends string, K2 extends string>(key1: K1, key2: K2) {
-	// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 	return function <Shape extends Record<K1 | K2, z.ZodType>>(schema: z.ZodObject<Shape>) {
 		return schema.refine(
 			data => {
@@ -49,7 +48,6 @@ export function validate<T>(validator: z.ZodType<T>, value: unknown): ReturnType
 	return validator.safeParse(value);
 }
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function parserToValidator<T>(str: z.ZodType<string>, parser: Parser<T>) {
 	return str.transform((data, ctx) => {
 		const result = parser.tryParse(data);

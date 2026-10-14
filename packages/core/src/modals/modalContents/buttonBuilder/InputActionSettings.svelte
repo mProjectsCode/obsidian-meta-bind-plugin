@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { MetaBind } from 'meta-bind-core/src';
 	import type { InputButtonAction } from 'meta-bind-core/src/config/ButtonConfig';
-
 	import SettingComponent from 'meta-bind-core/src/utils/components/SettingComponent.svelte';
 
 	const {

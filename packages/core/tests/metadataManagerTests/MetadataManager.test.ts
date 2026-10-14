@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, type Mock, spyOn, test } from 'bun:test';
+import type { Mock } from 'bun:test';
+import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { TestMetadataSource } from 'meta-bind-core/src/metadata/InternalMetadataSources';
 import {
 	METADATA_CACHE_EXTERNAL_WRITE_LOCK_DURATION,
@@ -15,7 +16,8 @@ import {
 } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
 import { MetaBindBindTargetError } from 'meta-bind-core/src/utils/errors/MetaBindErrors';
 import { parsePropPath } from 'meta-bind-core/src/utils/prop/PropParser';
-import { type ListenerCallback, Signal } from 'meta-bind-core/src/utils/Signal';
+import type { ListenerCallback } from 'meta-bind-core/src/utils/Signal';
+import { Signal } from 'meta-bind-core/src/utils/Signal';
 import { getUUID } from 'meta-bind-core/src/utils/Utils';
 
 const testFilePath = 'testFile';

@@ -18,13 +18,11 @@ export class PropAccessResult {
 }
 
 function accessGet(obj: unknown, prop: string): unknown {
-	// @ts-ignore
-	return obj[prop];
+	return (obj as Record<string, unknown>)[prop];
 }
 
 function accessSet(obj: unknown, prop: string, value: unknown): void {
-	// @ts-ignore
-	obj[prop] = value;
+	(obj as Record<string, unknown>)[prop] = value;
 }
 
 export class PropAccess {

@@ -12,8 +12,8 @@ export class InputFieldArgumentContainer extends AbstractFieldArgumentContainer<
 	InputFieldArgumentConfig
 > {
 	getAll<T extends InputFieldArgumentType>(name: T): NonNullable<InputFieldArgumentMapType<T>>[] {
-		// @ts-ignore
-		return super.getAll(name);
+		// The base container filters by the same argument type used by the constructor map.
+		return super.getAll(name) as NonNullable<InputFieldArgumentMapType<T>>[];
 	}
 
 	get<T extends InputFieldArgumentType>(name: T): InputFieldArgumentMapType<T> | undefined {

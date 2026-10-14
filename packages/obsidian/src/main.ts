@@ -5,20 +5,21 @@ import type { ObsAPI } from 'meta-bind-obsidian/src/ObsAPI';
 import { ObsMetaBind } from 'meta-bind-obsidian/src/ObsMB';
 import { Plugin } from 'obsidian';
 
-// @ts-expect-error TS6133
 import 'meta-bind-obsidian/src/styles.css';
 
 export default class ObsMetaBindPlugin extends Plugin {
-	// @ts-expect-error TS2564
-	mb: ObsMetaBind;
-	// @ts-expect-error TS2564
-	api: ObsAPI;
-	// @ts-expect-error TS2564
+	mb!: ObsMetaBind;
+	api!: ObsAPI;
+	// @ts-expect-error -- loadSettings initializes this during onload; retain the existing emitted own field.
 	settings: MetaBindPluginSettings;
 
 	async onload(): Promise<void> {
-		if (MB_DEBUG) console.log(`meta-bind | Main >> loading`);
-		if (MB_DEBUG) console.time('meta-bind | Main >> load-time');
+		if (MB_DEBUG) {
+			console.log(`meta-bind | Main >> loading`);
+		}
+		if (MB_DEBUG) {
+			console.time('meta-bind | Main >> load-time');
+		}
 
 		// settings
 		await this.loadSettings();
@@ -28,17 +29,23 @@ export default class ObsMetaBindPlugin extends Plugin {
 
 		this.mb.updateInternalSettings(this.settings);
 
-		if (MB_DEBUG) console.timeEnd('meta-bind | Main >> load-time');
+		if (MB_DEBUG) {
+			console.timeEnd('meta-bind | Main >> load-time');
+		}
 	}
 
 	onunload(): void {
 		this.mb.destroy();
 
-		if (MB_DEBUG) console.log(`meta-bind | Main >> unload`);
+		if (MB_DEBUG) {
+			console.log(`meta-bind | Main >> unload`);
+		}
 	}
 
 	async loadSettings(): Promise<void> {
-		if (MB_DEBUG) console.log(`meta-bind | Main >> loading settings`);
+		if (MB_DEBUG) {
+			console.log(`meta-bind | Main >> loading settings`);
+		}
 
 		const loadedSettings = ((await this.loadData()) ?? {}) as Partial<MetaBindPluginSettings>;
 
@@ -59,7 +66,9 @@ export default class ObsMetaBindPlugin extends Plugin {
 	}
 
 	async saveSettings(): Promise<void> {
-		if (MB_DEBUG) console.log(`meta-bind | Main >> settings save`);
+		if (MB_DEBUG) {
+			console.log(`meta-bind | Main >> settings save`);
+		}
 
 		await this.saveData(this.settings);
 	}

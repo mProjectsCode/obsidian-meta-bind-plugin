@@ -7,8 +7,7 @@ import { ErrorLevel, MetaBindInternalError } from 'meta-bind-core/src/utils/erro
 import type { Signal } from 'meta-bind-core/src/utils/Signal';
 import { areObjectsEqual, getUUID } from 'meta-bind-core/src/utils/Utils';
 
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-export type DeriveFunction = () => Promise<unknown> | unknown;
+export type DeriveFunction = () => unknown;
 
 export class DerivedMetadataSubscription implements IMetadataSubscription {
 	readonly uuid: string;

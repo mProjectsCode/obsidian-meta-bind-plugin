@@ -3,7 +3,6 @@
 	import type { Command } from 'meta-bind-core/src/api/InternalAPI';
 	import type { CommandButtonAction } from 'meta-bind-core/src/config/ButtonConfig';
 	import { ButtonStyleType } from 'meta-bind-core/src/config/ButtonConfig';
-
 	import Button from 'meta-bind-core/src/utils/components/Button.svelte';
 	import SettingComponent from 'meta-bind-core/src/utils/components/SettingComponent.svelte';
 

@@ -628,7 +628,7 @@ describe('Button', () => {
 			await new Promise(resolve => setTimeout(resolve, 0));
 
 			expect(spy).toHaveBeenCalledTimes(1);
-			const clickContext = spy.mock.calls[0][3] as ButtonClickContext;
+			const clickContext = spy.mock.calls[0][3];
 			expect(clickContext.type).toBe(ButtonClickType.MIDDLE);
 		});
 	});

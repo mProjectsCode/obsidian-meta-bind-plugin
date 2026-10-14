@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { MetaBind } from 'meta-bind-core/src';
 	import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
 	import type {
 		ButtonConfig,
@@ -19,7 +20,6 @@
 	} from 'meta-bind-core/src/config/ButtonConfig';
 	import { ButtonActionType, ButtonStyleType } from 'meta-bind-core/src/config/ButtonConfig';
 	import { ButtonField } from 'meta-bind-core/src/fields/button/ButtonField';
-
 	import type { ButtonBuilderModal } from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ButtonBuilderModal';
 	import CommandActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/CommandActionSettings.svelte';
 	import CreateNoteActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/CreateNoteActionSettings.svelte';
@@ -43,7 +43,6 @@
 	import Toggle from 'meta-bind-core/src/utils/components/Toggle.svelte';
 	import type { ContextMenuItemDefinition } from 'meta-bind-core/src/utils/IContextMenu';
 	import { onDestroy } from 'svelte';
-	import type { MetaBind } from 'meta-bind-core/src';
 
 	let {
 		mb,

@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, mock, type Mock, spyOn, test } from 'bun:test';
+import type { Mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import { TestMetaBind } from './__mocks__/TestPlugin';
 import { InputFieldMountable } from 'meta-bind-core/src/fields/inputFields/InputFieldMountable';
 import { ViewFieldMountable } from 'meta-bind-core/src/fields/viewFields/ViewFieldMountable';

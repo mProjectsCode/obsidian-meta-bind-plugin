@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { MetaBind } from 'meta-bind-core/src';
-	import { ButtonStyleType, type RunTemplaterFileButtonAction } from 'meta-bind-core/src/config/ButtonConfig';
-
+	import type { RunTemplaterFileButtonAction } from 'meta-bind-core/src/config/ButtonConfig';
+	import { ButtonStyleType } from 'meta-bind-core/src/config/ButtonConfig';
 	import Button from 'meta-bind-core/src/utils/components/Button.svelte';
 	import Icon from 'meta-bind-core/src/utils/components/Icon.svelte';
 	import SettingComponent from 'meta-bind-core/src/utils/components/SettingComponent.svelte';

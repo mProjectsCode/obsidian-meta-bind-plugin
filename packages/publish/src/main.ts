@@ -75,7 +75,9 @@ export class PublishMetaBind extends MetaBind<PublishComponents> {
 	}
 
 	onLoad(): void {
-		if (MB_DEBUG) console.log('meta-bind-publish | loaded');
+		if (MB_DEBUG) {
+			console.log('meta-bind-publish | loaded');
+		}
 
 		this.updateInternalSettings();
 
@@ -178,7 +180,9 @@ export class PublishMetaBind extends MetaBind<PublishComponents> {
 	}
 
 	onUnload(): void {
-		if (MB_DEBUG) console.log('meta-bind-publish | unloaded');
+		if (MB_DEBUG) {
+			console.log('meta-bind-publish | unloaded');
+		}
 	}
 
 	load(): void {
@@ -214,9 +218,8 @@ export class PublishMetaBind extends MetaBind<PublishComponents> {
 	}
 }
 
-// @ts-ignore
-// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+// The Publish embedding page supplies these settings before loading this bundle.
+declare const mb_settings: MetaBindPluginSettings;
 const mb = new PublishMetaBind(mb_settings);
-// @ts-ignore
 
-window.mb = mb;
+(window as Window & { mb?: PublishMetaBind }).mb = mb;

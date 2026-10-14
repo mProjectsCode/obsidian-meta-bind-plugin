@@ -26,10 +26,8 @@ export class ViewFieldArgumentFactory {
 		argumentIdentifier: ViewFieldArgumentType,
 	): NonNullable<ViewFieldArgumentMapType<typeof argumentIdentifier>> {
 		if (argumentIdentifier in VIEW_FIELD_ARGUMENT_MAP) {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 			const viewFieldConstructor: ViewFieldArgumentConstructorMapType<typeof argumentIdentifier> =
-				// @ts-ignore Thanks to the `if` we know that the object has the property
-				VIEW_FIELD_ARGUMENT_MAP[argumentIdentifier];
+				VIEW_FIELD_ARGUMENT_MAP[argumentIdentifier as keyof typeof VIEW_FIELD_ARGUMENT_MAP];
 
 			if (viewFieldConstructor) {
 				return new viewFieldConstructor();

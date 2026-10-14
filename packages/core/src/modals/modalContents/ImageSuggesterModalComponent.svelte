@@ -1,11 +1,10 @@
 <script lang="ts">
-	import ImageSuggesterCard from 'meta-bind-core/src/modals/modalContents/ImageSuggesterModalCard.svelte';
 	import type { SuggesterOption } from 'meta-bind-core/src/fields/inputFields/fields/Suggester/SuggesterHelper';
-
+	import ImageSuggesterCard from 'meta-bind-core/src/modals/modalContents/ImageSuggesterModalCard.svelte';
+	import type { MetaBind } from '../..';
 	import Button from '../../utils/components/Button.svelte';
 	import { ButtonStyleType } from '../../config/ButtonConfig';
 	import ModalButtonGroup from '../../utils/components/ModalButtonGroup.svelte';
-	import type { MetaBind } from '../..';
 
 	const {
 		mb,

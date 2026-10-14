@@ -1,6 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- type-only import
 import * as CodeMirror from 'codemirror';
-import type { Plugin, PluginManifest } from 'obsidian';
+import type { Command, Plugin, PluginManifest, TAbstractFile } from 'obsidian';
 
 declare module 'obsidian' {
 	interface App {

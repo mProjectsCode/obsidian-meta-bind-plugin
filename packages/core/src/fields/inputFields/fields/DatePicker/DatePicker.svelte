@@ -47,10 +47,8 @@
 		month -= 1;
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	function changeYear(value: any): void {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-		const v = value.target.value as string;
+	function changeYear(value: Event): void {
+		const v = (value.target as HTMLInputElement).value;
 		const vNum = Number.parseInt(v);
 		if (!Number.isNaN(vNum)) {
 			year = vNum;

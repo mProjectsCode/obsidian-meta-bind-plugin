@@ -1,4 +1,5 @@
-import { type Command, InternalAPI, type ModalOptions } from 'meta-bind-core/src/api/InternalAPI';
+import type { Command, ModalOptions } from 'meta-bind-core/src/api/InternalAPI';
+import { InternalAPI } from 'meta-bind-core/src/api/InternalAPI';
 import { ImageSuggesterIPF } from 'meta-bind-core/src/fields/inputFields/fields/ImageSuggester/ImageSuggesterIPF';
 import {
 	type SuggesterLikeIFP,
@@ -6,7 +7,8 @@ import {
 } from 'meta-bind-core/src/fields/inputFields/fields/Suggester/SuggesterHelper';
 import type { IJsRenderer } from 'meta-bind-core/src/utils/IJsRenderer';
 import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
-import { TestMetaBind, type TestComponents } from './TestPlugin';
+import type { TestComponents } from './TestPlugin';
+import { TestMetaBind } from './TestPlugin';
 import type { IFuzzySearch } from 'meta-bind-core/src/utils/IFuzzySearch';
 import type { MetaBindDate } from 'meta-bind-core/src/api/MetaBindDate';
 import { ModalContent } from 'meta-bind-core/src/modals/ModalContent';

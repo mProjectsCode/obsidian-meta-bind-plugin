@@ -49,8 +49,7 @@ export class ObsInternalAPI extends InternalAPI<ObsMetaBind> {
 		this.app = mb.app;
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	public getLifecycleHookValidator(): ZodType<LifecycleHook, any, any> {
+	public getLifecycleHookValidator(): ZodType<LifecycleHook> {
 		return z.instanceof(Component);
 	}
 

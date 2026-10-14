@@ -2,8 +2,8 @@ import {
 	METADATA_CACHE_EXTERNAL_WRITE_LOCK_DURATION,
 	MetadataManager,
 } from 'meta-bind-core/src/metadata/MetadataManager';
-
-import { DEFAULT_SETTINGS, type MetaBindPluginSettings } from 'meta-bind-core/src/Settings';
+import type { MetaBindPluginSettings } from 'meta-bind-core/src/Settings';
+import { DEFAULT_SETTINGS } from 'meta-bind-core/src/Settings';
 import {
 	GlobalMetadataSource,
 	InternalMetadataSource,
@@ -18,7 +18,8 @@ import { TestAPI } from './TestAPI';
 import { TestInternalAPI } from './TestInternalAPI';
 import { InputFieldMountable } from 'meta-bind-core/src/fields/inputFields/InputFieldMountable';
 import type { InputField } from 'meta-bind-core/src/fields/inputFields/InputFieldFactory';
-import { expect, type Mock, spyOn } from 'bun:test';
+import { expect, spyOn } from 'bun:test';
+import type { Mock } from 'bun:test';
 import { getUUID } from 'meta-bind-core/src/utils/Utils';
 import type { Metadata } from 'meta-bind-core/src/metadata/MetadataSource';
 import { Signal } from 'meta-bind-core/src/utils/Signal';

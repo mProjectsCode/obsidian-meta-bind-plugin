@@ -68,12 +68,12 @@ Contributions are always welcome. If you have an idea, feel free to open a featu
 ### Notes for Contributors
 
 The plugin uses [Bun](https://bun.sh/) instead of Node.js/NPM to manage dependencies.
-To install the dependencies, run `bun install` and `bun run pack:i` in the root directory of the project.
+To install the dependencies, run `bun install` in the root directory of the project.
 
 - `bun run dev` will build the plugin in dev mode and watch for changes. The plugin builds directly into the example vault inside of this repo.
-- `bun run build` will build the plugin in production mode. The plugin builds into the root of this repo.
+- `bun run build` will build the plugin in production mode into `dist`.
 - `bun run test` will run the tests.
 - `bun run check` will check for formatting, linting, type errors and run the tests.
-- `bun run check:fix` will fix formatting and linting errors, check for type errors and run the tests.
+- `bun run format` and `bun run lint:fix` fix formatting and fixable lint errors; run `bun run check` afterward.
 
 `bun run check` should run successfully before creating a pull request.

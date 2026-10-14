@@ -12,8 +12,8 @@ export class ViewFieldArgumentContainer extends AbstractFieldArgumentContainer<
 	ViewFieldArgumentConfig
 > {
 	getAll<T extends ViewFieldArgumentType>(name: T): NonNullable<ViewFieldArgumentMapType<T>>[] {
-		// @ts-ignore
-		return super.getAll(name);
+		// The base container filters by the same argument type used by the constructor map.
+		return super.getAll(name) as NonNullable<ViewFieldArgumentMapType<T>>[];
 	}
 
 	get<T extends ViewFieldArgumentType>(name: T): ViewFieldArgumentMapType<T> | undefined {

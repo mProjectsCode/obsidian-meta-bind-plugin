@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { MetaBind } from 'meta-bind-core/src';
 	import type { UpdateMetadataButtonAction } from 'meta-bind-core/src/config/ButtonConfig';
-
 	import SettingComponent from 'meta-bind-core/src/utils/components/SettingComponent.svelte';
 	import Toggle from 'meta-bind-core/src/utils/components/Toggle.svelte';
 

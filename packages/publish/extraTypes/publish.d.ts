@@ -1,4 +1,4 @@
-import all from 'obsidian/publish';
+import 'obsidian/publish';
 
 declare module 'obsidian/publish' {
 	export class Notice {

@@ -20,7 +20,6 @@ import { ButtonActionType, ButtonStyleType } from 'meta-bind-core/src/config/But
 import { oneOf, schemaForType } from 'meta-bind-core/src/utils/ZodUtils';
 import { z } from 'zod';
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 function actionFieldNumber(action: string, field: string, description: string) {
 	return z.number({
 		error: issue => {
@@ -33,7 +32,6 @@ function actionFieldNumber(action: string, field: string, description: string) {
 	});
 }
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 function actionFieldString(action: string, field: string, description: string) {
 	return z.string({
 		error: issue => {
@@ -46,7 +44,6 @@ function actionFieldString(action: string, field: string, description: string) {
 	});
 }
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 function actionFieldCoerceString(action: string, field: string, description: string) {
 	return z.coerce.string({
 		error: issue => {
@@ -59,7 +56,6 @@ function actionFieldCoerceString(action: string, field: string, description: str
 	});
 }
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 function actionFieldBool(action: string, field: string, description: string) {
 	return z.boolean({
 		error: issue => {

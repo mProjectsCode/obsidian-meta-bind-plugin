@@ -51,10 +51,8 @@ export class InputFieldArgumentFactory {
 		argumentIdentifier: InputFieldArgumentType,
 	): NonNullable<InputFieldArgumentMapType<typeof argumentIdentifier>> {
 		if (argumentIdentifier in INPUT_FIELD_ARGUMENT_MAP) {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 			const inputFieldConstructor: InputFieldArgumentConstructorMapType<typeof argumentIdentifier> =
-				// @ts-ignore Thanks to the `if` we know that the object has the property
-				INPUT_FIELD_ARGUMENT_MAP[argumentIdentifier];
+				INPUT_FIELD_ARGUMENT_MAP[argumentIdentifier as keyof typeof INPUT_FIELD_ARGUMENT_MAP];
 
 			if (inputFieldConstructor) {
 				return new inputFieldConstructor();

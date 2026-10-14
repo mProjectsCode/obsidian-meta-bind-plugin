@@ -107,12 +107,18 @@ export function areObjectsEqual(obj1: unknown, obj2: unknown): boolean {
 	const isArray1 = Array.isArray(obj1);
 	const isArray2 = Array.isArray(obj2);
 	if (isArray1 || isArray2) {
-		if (!isArray1 || !isArray2) return false;
+		if (!isArray1 || !isArray2) {
+			return false;
+		}
 		const a1 = obj1 as unknown[];
 		const a2 = obj2 as unknown[];
-		if (a1.length !== a2.length) return false;
+		if (a1.length !== a2.length) {
+			return false;
+		}
 		for (let i = 0; i < a1.length; i++) {
-			if (!areObjectsEqual(a1[i], a2[i])) return false;
+			if (!areObjectsEqual(a1[i], a2[i])) {
+				return false;
+			}
 		}
 		return true;
 	}
@@ -120,14 +126,20 @@ export function areObjectsEqual(obj1: unknown, obj2: unknown): boolean {
 	// Plain object: compare keys and values
 	const keys1 = Object.keys(obj1);
 	const keys2 = Object.keys(obj2);
-	if (keys1.length !== keys2.length) return false;
+	if (keys1.length !== keys2.length) {
+		return false;
+	}
 
 	const keys2Set = new Set(keys2);
 	for (const k of keys1) {
-		if (!keys2Set.has(k)) return false;
+		if (!keys2Set.has(k)) {
+			return false;
+		}
 		const v1 = (obj1 as Record<string, unknown>)[k];
 		const v2 = (obj2 as Record<string, unknown>)[k];
-		if (!areObjectsEqual(v1, v2)) return false;
+		if (!areObjectsEqual(v1, v2)) {
+			return false;
+		}
 	}
 
 	return true;
@@ -169,8 +181,7 @@ export function deepFreeze<T extends object>(object: T | undefined): Readonly<T 
 
 	// Freeze properties before freezing self
 	for (const name of propNames) {
-		// @ts-ignore
-		const value: unknown = object[name];
+		const value: unknown = (object as Record<PropertyKey, unknown>)[name];
 
 		if ((value && typeof value === 'object') || typeof value === 'function') {
 			deepFreeze(value);

@@ -600,11 +600,12 @@ export class MetadataManager {
 			return;
 		}
 
-		if (MB_DEBUG)
+		if (MB_DEBUG) {
 			console.log(
 				`meta-bind | MetadataManager >> external update in source "${source.id}" and storage path "${storagePath}"`,
 				value,
 			);
+		}
 
 		source.writeEntireCache(value, cacheItem);
 
@@ -623,8 +624,9 @@ export class MetadataManager {
 			}
 		}
 
-		if (MB_DEBUG)
+		if (MB_DEBUG) {
 			console.log(`meta-bind | MetadataManager >> external update >> updated ${updatedCount} subscriptions`);
+		}
 	}
 
 	/**

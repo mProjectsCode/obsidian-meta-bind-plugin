@@ -4,7 +4,8 @@
 	import Button from 'meta-bind-core/src/utils/components/Button.svelte';
 	import LiteralRenderComponent from 'meta-bind-core/src/utils/components/LiteralRenderComponent.svelte';
 	import type { ContextMenuItemDefinition } from 'meta-bind-core/src/utils/IContextMenu';
-	import { stringifyLiteral, type MBLiteral } from 'meta-bind-core/src/utils/Literal';
+	import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
+	import { stringifyLiteral } from 'meta-bind-core/src/utils/Literal';
 
 	const props: InputFieldSvelteProps<MBLiteral[]> & {
 		showSuggester: () => void;

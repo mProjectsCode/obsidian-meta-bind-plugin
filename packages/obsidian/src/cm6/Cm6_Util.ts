@@ -75,7 +75,6 @@ export class Cm6_Util {
 	 * @param state
 	 */
 	static getCurrentFileFromState(state: EditorState): TFile | null {
-		// @ts-ignore some strange private field not being assignable
 		return state.field(editorInfoField).file;
 	}
 

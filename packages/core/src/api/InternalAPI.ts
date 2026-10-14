@@ -77,8 +77,7 @@ export abstract class InternalAPI<Components extends MB_Comps> {
 		this.mb = mb;
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	abstract getLifecycleHookValidator(): z.ZodType<LifecycleHook, any, any>;
+	abstract getLifecycleHookValidator(): z.ZodType<LifecycleHook>;
 
 	/**
 	 * Get the options for the image suggester input field.

@@ -25,8 +25,7 @@ interface RenderNodeData {
 	trulyInline: boolean;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function createMarkdownRenderChildWidgetEditorPlugin(mb: ObsMetaBind): ViewPlugin<any> {
+export function createMarkdownRenderChildWidgetEditorPlugin(mb: ObsMetaBind) {
 	return ViewPlugin.fromClass(
 		class {
 			decorations: DecorationSet;
@@ -63,7 +62,6 @@ export function createMarkdownRenderChildWidgetEditorPlugin(mb: ObsMetaBind): Vi
 			}
 
 			isLivePreview(state: EditorState): boolean {
-				// @ts-ignore some strange private field not being assignable
 				return state.field(editorLivePreviewField);
 			}
 

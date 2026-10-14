@@ -21,8 +21,9 @@ export class PublishMetadataSource extends FilePathMetadataSource<FilePathMetada
 	getDefaultCacheItem(storagePath: string): FilePathMetadataCacheItem {
 		const frontmatter = publish.site.cache.cache[storagePath]?.frontmatter;
 
-		if (MB_DEBUG)
+		if (MB_DEBUG) {
 			console.log('meta-bind | Obs Source >> loaded frontmatter', structuredClone(frontmatter), storagePath);
+		}
 
 		return {
 			data: structuredClone(frontmatter) ?? {},

@@ -2,9 +2,9 @@ import type { MetaBindDate } from 'meta-bind-core/src/api/MetaBindDate';
 import { InputFieldArgumentType } from 'meta-bind-core/src/config/FieldConfigs';
 import type { OptionInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/OptionInputFieldArgument';
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import DatePickerComponent from 'meta-bind-core/src/fields/inputFields/fields/DatePicker/DatePickerComponent.svelte';
 import type { InputFieldMountable } from 'meta-bind-core/src/fields/inputFields/InputFieldMountable';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
-import DatePickerComponent from 'meta-bind-core/src/fields/inputFields/fields/DatePicker/DatePickerComponent.svelte';
 
 export class DatePickerIPF extends AbstractInputField<string | null, MetaBindDate | null> {
 	options: OptionInputFieldArgument[];

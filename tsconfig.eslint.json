@@ -15,7 +15,6 @@
 		"packages/*/index.ts",
 		"tests/**/*",
 		"test/**/*",
-		"automation/**/*.ts",
 		"scripts/**/*",
 		"*.ts",
 		"*.mts",
@@ -34,6 +33,5 @@
 		"packages/lemons-search-ui",
 		"**/dist/**",
 		"**/pkg/**"
-	],
-	"files": ["packages/publish/node_modules/obsidian/publish.d.ts"]
+	]
 }

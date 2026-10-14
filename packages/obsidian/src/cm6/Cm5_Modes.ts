@@ -46,7 +46,9 @@ export function registerCm5HLModes(mb: ObsMetaBind): void {
 						lookAhead = stream.lookAhead(i);
 
 						// fail-safe, if we miss the end of the code block
-						if (i > 100) break;
+						if (i > 100) {
+							break;
+						}
 					}
 
 					// Preserve blank lines so parsed highlight offsets stay aligned with

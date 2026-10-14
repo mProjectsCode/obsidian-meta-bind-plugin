@@ -1,5 +1,5 @@
-import type { Plugin, TFile, TFolder } from 'obsidian';
 import type { Templater_RunMode } from 'meta-bind-obsidian/src/ObsUtils';
+import type { Plugin, TFile, TFolder } from 'obsidian';
 
 export type TemplaterPlugin = Plugin & {
 	templater: Templater;

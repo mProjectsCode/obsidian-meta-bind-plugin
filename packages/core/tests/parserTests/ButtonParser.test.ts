@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { ButtonActionType, ButtonStyleType, type ButtonConfig } from 'meta-bind-core/src/config/ButtonConfig';
+import type { ButtonConfig } from 'meta-bind-core/src/config/ButtonConfig';
+import { ButtonActionType, ButtonStyleType } from 'meta-bind-core/src/config/ButtonConfig';
 import { TestMetaBind } from '../__mocks__/TestPlugin';
 
 const mb = new TestMetaBind();
