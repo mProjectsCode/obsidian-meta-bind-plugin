@@ -44,7 +44,7 @@ export class SyntaxHighlightingAPI {
 
 		expectType<never>(inlineFieldType);
 
-		throw new Error(`Unknown MDRCType ${inlineFieldType}`);
+		throw new Error(`Unknown MDRCType ${inlineFieldType as string}`);
 	}
 
 	highlightBindTarget(str: string, trimWhiteSpace: boolean): SyntaxHighlighting {

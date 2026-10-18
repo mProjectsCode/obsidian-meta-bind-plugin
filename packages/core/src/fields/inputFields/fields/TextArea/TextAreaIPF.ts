@@ -14,8 +14,7 @@ export class TextAreaIPF extends AbstractInputField<string, string> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<string> {
-		// @ts-ignore
-		return TextAreaComponent;
+		return TextAreaComponent as unknown as InputFieldSvelteComponent<string>;
 	}
 
 	protected rawReverseMapValue(value: string): string | undefined {

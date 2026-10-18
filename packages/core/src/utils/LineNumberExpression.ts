@@ -20,7 +20,7 @@ export function lineNumberOpToNumber(op: LineNumberOp | undefined): number {
 	} else if (op === LineNumberOp.SUB) {
 		return -1;
 	} else {
-		throw new Error(`Invalid LineNumberOp: ${op}`);
+		throw new Error(`Invalid LineNumberOp: ${op as string}`);
 	}
 }
 

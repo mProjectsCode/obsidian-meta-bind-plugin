@@ -3,7 +3,6 @@
 	import type { InputFieldSvelteProps } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 
 	const props: InputFieldSvelteProps<string> & {
-		render: (el: HTMLElement, value: string) => void;
 		filePath: string;
 	} = $props();
 

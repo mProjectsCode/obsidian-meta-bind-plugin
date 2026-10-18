@@ -14,8 +14,7 @@ export class NumberIPF extends AbstractInputField<number | null, number | null> 
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<number | null> {
-		// @ts-ignore
-		return NumberComponent;
+		return NumberComponent as unknown as InputFieldSvelteComponent<number | null>;
 	}
 
 	protected rawReverseMapValue(value: number | null): number | null | undefined {

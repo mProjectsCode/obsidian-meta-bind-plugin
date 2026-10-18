@@ -84,7 +84,7 @@
 </script>
 
 <div class="mb-image-card-grid">
-	{#each value as image, i}
+	{#each value as image, i (i)}
 		<div
 			class="mb-image-card"
 			oncontextmenu={e => openContextMenuForElement(e, i)}

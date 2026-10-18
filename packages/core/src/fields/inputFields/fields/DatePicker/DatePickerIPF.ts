@@ -35,8 +35,7 @@ export class DatePickerIPF extends AbstractInputField<string | null, MetaBindDat
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<MetaBindDate | null> {
-		// @ts-ignore
-		return DatePickerComponent;
+		return DatePickerComponent as unknown as InputFieldSvelteComponent<MetaBindDate | null>;
 	}
 
 	protected rawMapValue(value: MetaBindDate | null): string | null {

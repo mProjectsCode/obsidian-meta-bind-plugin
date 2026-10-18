@@ -10,7 +10,7 @@
 	} = $props();
 </script>
 
-{#each elements.slice(0, elements.length - 1) as element}
+{#each elements.slice(0, elements.length - 1) as element, loopIndex (loopIndex)}
 	{@render children(element)}<span>,</span>
 	<span></span>
 {/each}

@@ -128,7 +128,7 @@
 		of notes.
 	</p>
 
-	{#each createInputFieldFAQExamples(mb) as example}
+	{#each createInputFieldFAQExamples(mb) as example, loopIndex (loopIndex)}
 		<InputFieldExampleComponent declaration={example[1]} mb={mb}></InputFieldExampleComponent>
 	{/each}
 
@@ -139,8 +139,8 @@
 		fields and as fast as obsidian allows it for changes from other sources.
 	</p>
 
-	{#each Object.values(VIEW_FIELD_EXAMPLE_DECLARATIONS) as examples}
-		{#each examples as example}
+	{#each Object.values(VIEW_FIELD_EXAMPLE_DECLARATIONS) as examples, loopIndex (loopIndex)}
+		{#each examples as example, loopIndex (loopIndex)}
 			<ViewFieldExampleComponent declaration={example} mb={mb}></ViewFieldExampleComponent>
 		{/each}
 	{/each}

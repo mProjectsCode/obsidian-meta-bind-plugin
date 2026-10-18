@@ -40,7 +40,7 @@
 					<tr>
 						<td>Docs</td>
 						<td>
-							{#each error.docs as doc}
+							{#each error.docs as doc, loopIndex (loopIndex)}
 								<a href={doc}>{doc}</a><br />
 							{/each}
 						</td>

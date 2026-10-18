@@ -25,14 +25,13 @@ export class UseLinksInputFieldArgument extends AbstractInputFieldArgument {
 	value: UseLinksInputFieldArgumentValue = UseLinksInputFieldArgumentValue.TRUE;
 
 	_parseValue(value: ParsingResultNode[]): void {
-		/* eslint-disable @typescript-eslint/no-unsafe-enum-comparison */
-
 		const v = value[0]?.value.toLowerCase();
 		if (v === undefined) {
 			this.value = UseLinksInputFieldArgumentValue.TRUE;
 			return;
 		}
 
+		/* eslint-disable @typescript-eslint/no-unsafe-enum-comparison -- Validate the parsed string against the supported enum values. */
 		if (
 			v === UseLinksInputFieldArgumentValue.TRUE ||
 			v === UseLinksInputFieldArgumentValue.PARTIAL ||
@@ -41,6 +40,7 @@ export class UseLinksInputFieldArgument extends AbstractInputFieldArgument {
 			this.value = v;
 			return;
 		}
+		/* eslint-enable @typescript-eslint/no-unsafe-enum-comparison -- Parsed enum validation is complete. */
 
 		throw new MetaBindArgumentError({
 			errorLevel: ErrorLevel.WARNING,

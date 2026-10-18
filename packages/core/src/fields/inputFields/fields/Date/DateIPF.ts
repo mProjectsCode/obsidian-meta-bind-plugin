@@ -13,8 +13,7 @@ export class DateIPF extends AbstractInputField<string, string> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<string> {
-		// @ts-ignore
-		return DateComponent;
+		return DateComponent as unknown as InputFieldSvelteComponent<string>;
 	}
 
 	protected rawMapValue(value: string): string {

@@ -56,7 +56,7 @@ export class ViewFieldDeclarationValidator {
 		}
 
 		for (const entry of Object.entries(ViewFieldType)) {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison -- Validate the parsed field type against the supported enum values.
 			if (entry[1] === viewFieldType?.value) {
 				return entry[1];
 			}
@@ -139,7 +139,7 @@ export class ViewFieldDeclarationValidator {
 
 	private validateArgumentType(argumentType: ParsingResultNode): ViewFieldArgumentType {
 		for (const entry of Object.entries(ViewFieldArgumentType)) {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison -- Validate the parsed argument name against the supported enum values.
 			if (entry[1] === argumentType.value) {
 				return entry[1];
 			}

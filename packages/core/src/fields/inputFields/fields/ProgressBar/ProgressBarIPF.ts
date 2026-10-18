@@ -37,8 +37,7 @@ export class ProgressBarIPF extends AbstractInputField<number, number> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<number> {
-		// @ts-ignore
-		return ProgressBarComponent;
+		return ProgressBarComponent as unknown as InputFieldSvelteComponent<number>;
 	}
 
 	protected rawReverseMapValue(value: number): number | undefined {

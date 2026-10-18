@@ -163,7 +163,7 @@
 
 <SettingComponent name="Style" description="The style variant of the button">
 	<select class="dropdown" bind:value={buttonConfig.style}>
-		{#each Object.values(ButtonStyleType) as option}
+		{#each Object.values(ButtonStyleType) as option (option)}
 			<option value={option}>{option}</option>
 		{/each}
 	</select>
@@ -212,7 +212,7 @@
 
 Add action of type
 <select class="dropdown" bind:value={addActionType}>
-	{#each Object.values(ButtonActionType) as option}
+	{#each Object.values(ButtonActionType) as option (option)}
 		<option value={option}>{option}</option>
 	{/each}
 </select>

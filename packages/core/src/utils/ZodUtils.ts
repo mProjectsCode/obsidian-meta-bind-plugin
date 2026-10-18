@@ -4,7 +4,7 @@ import { ErrorLevel, MetaBindInternalError } from 'meta-bind-core/src/utils/erro
 import type { ZodError } from 'zod';
 import { z } from 'zod';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- Runtime validation accepts any function; its signature is supplied by the caller.
 export function zodFunction<T extends Function>() {
 	return z.custom<T>(val => {
 		return typeof val === 'function';

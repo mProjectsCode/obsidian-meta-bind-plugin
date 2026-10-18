@@ -98,7 +98,7 @@ export class ObsAPI extends API<ObsComponents> {
 		throw new MetaBindInternalError({
 			errorLevel: ErrorLevel.CRITICAL,
 			effect: 'failed to construct mdrc',
-			cause: `Invalid inline field type "${inlineFieldType}"`,
+			cause: `Invalid inline field type "${inlineFieldType as string}"`,
 		});
 	}
 

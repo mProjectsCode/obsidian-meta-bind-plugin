@@ -35,8 +35,7 @@ export class SelectIPF extends AbstractInputField<MBLiteral, MBLiteral> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<MBLiteral> {
-		// @ts-ignore
-		return SelectComponent;
+		return SelectComponent as unknown as InputFieldSvelteComponent<MBLiteral>;
 	}
 
 	protected rawMapValue(value: MBLiteral): MBLiteral {

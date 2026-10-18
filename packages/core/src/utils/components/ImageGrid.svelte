@@ -16,7 +16,7 @@
 </script>
 
 <div class="mb-image-card-grid">
-	{#each images as image}
+	{#each images as image, loopIndex (loopIndex)}
 		<ImageCard mb={mb} image={image.link} internal={image.internal}></ImageCard>
 	{:else}
 		<span>No images</span>

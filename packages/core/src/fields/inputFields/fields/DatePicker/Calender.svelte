@@ -35,7 +35,7 @@
 
 <div class="mb-calendar">
 	<div class="mb-calendar-header">
-		{#each getWeekDays() as day}
+		{#each getWeekDays() as day, loopIndex (loopIndex)}
 			<div class="mb-calendar-cell mb-calendar-header-cell">
 				<span class="mb-calendar-cell-text">{day}</span>
 			</div>

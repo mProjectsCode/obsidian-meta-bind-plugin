@@ -24,7 +24,7 @@
 	<table class="mb-html-table">
 		<thead>
 			<tr>
-				{#each tableHead as headCell}
+				{#each tableHead as headCell, loopIndex (loopIndex)}
 					<th>{headCell}</th>
 				{/each}
 				<th class="mb-html-table-button-cell"></th>
@@ -34,7 +34,7 @@
 			{#each tableRows as tableRow (tableRow.index)}
 				<tr>
 					{#if tableRow.isValid}
-						{#each tableRow.cells as cell}
+						{#each tableRow.cells as cell, loopIndex (loopIndex)}
 							<td>
 								<MountableComponent mountable={cell}></MountableComponent>
 							</td>

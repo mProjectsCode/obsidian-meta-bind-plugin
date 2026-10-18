@@ -35,8 +35,7 @@ export class MultiSelectIPF extends AbstractInputField<MBLiteral[], MBLiteral[]>
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<MBLiteral[]> {
-		// @ts-ignore
-		return MultiSelectComponent;
+		return MultiSelectComponent as unknown as InputFieldSvelteComponent<MBLiteral[]>;
 	}
 
 	protected rawMapValue(value: MBLiteral[]): MBLiteral[] {

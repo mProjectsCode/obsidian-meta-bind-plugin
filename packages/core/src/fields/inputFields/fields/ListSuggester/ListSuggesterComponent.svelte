@@ -70,7 +70,7 @@
 </script>
 
 <div class="mb-list-items">
-	{#each value as entry, i}
+	{#each value as entry, i (i)}
 		<div
 			class="mb-list-item"
 			oncontextmenu={e => openContextMenuForElement(e, i)}

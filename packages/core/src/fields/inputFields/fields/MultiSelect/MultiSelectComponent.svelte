@@ -32,7 +32,7 @@
 	}
 </script>
 
-{#each props.options as option}
+{#each props.options as option, loopIndex (loopIndex)}
 	<div
 		class="mb-select-input-element mb-mod-multi"
 		class:is-selected={value.includes(option.value)}

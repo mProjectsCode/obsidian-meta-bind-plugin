@@ -93,7 +93,7 @@ export class ImageVF extends AbstractViewField<MarkdownLink | MarkdownLink[] | u
 	}
 
 	protected async onRerender(_: HTMLElement, value: MarkdownLink | MarkdownLink[] | undefined): Promise<void> {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-call
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- The plain TypeScript Svelte declaration does not expose the component's updateImages export.
 		this.component?.updateImages(toArray(value).map(x => ({ link: x.target, internal: x.internal })));
 	}
 

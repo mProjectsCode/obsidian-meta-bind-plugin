@@ -19,8 +19,7 @@ export class ListIPF extends AbstractInputField<MBLiteral[], MBLiteral[], Svelte
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<MBLiteral[], SvelteExports> {
-		// @ts-ignore
-		return ListComponent;
+		return ListComponent as unknown as InputFieldSvelteComponent<MBLiteral[], SvelteExports>;
 	}
 
 	protected rawMapValue(value: MBLiteral[]): MBLiteral[] {

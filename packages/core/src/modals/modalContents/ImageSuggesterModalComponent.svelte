@@ -2,8 +2,8 @@
 	import type { SuggesterOption } from 'meta-bind-core/src/fields/inputFields/fields/Suggester/SuggesterHelper';
 	import ImageSuggesterCard from 'meta-bind-core/src/modals/modalContents/ImageSuggesterModalCard.svelte';
 	import type { MetaBind } from '../..';
-	import Button from '../../utils/components/Button.svelte';
 	import { ButtonStyleType } from '../../config/ButtonConfig';
+	import Button from '../../utils/components/Button.svelte';
 	import ModalButtonGroup from '../../utils/components/ModalButtonGroup.svelte';
 
 	const {
@@ -38,7 +38,7 @@
 	<input type="text" bind:value={search} placeholder="Search images..." />
 </div>
 <div class="mb-image-card-grid">
-	{#each filteredOptions as option}
+	{#each filteredOptions as option, loopIndex (loopIndex)}
 		<ImageSuggesterCard mb={mb} image={option.value} onSelect={onSelect}></ImageSuggesterCard>
 	{/each}
 </div>

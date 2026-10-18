@@ -22,7 +22,7 @@
 	{#if settings.errorText}
 		<p>{settings.errorText}</p>
 	{/if}
-	{#each settings.errorCollection.getErrors() as error}
+	{#each settings.errorCollection.getErrors() as error, loopIndex (loopIndex)}
 		<MetaBindErrorComponent error={error}></MetaBindErrorComponent>
 	{/each}
 {/if}
@@ -31,7 +31,7 @@
 	{#if settings.warningText}
 		<p>{settings.warningText}</p>
 	{/if}
-	{#each settings.errorCollection.getWarnings() as warning}
+	{#each settings.errorCollection.getWarnings() as warning, loopIndex (loopIndex)}
 		<MetaBindErrorComponent error={warning}></MetaBindErrorComponent>
 	{/each}
 {/if}

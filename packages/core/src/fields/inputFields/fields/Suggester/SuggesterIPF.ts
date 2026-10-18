@@ -15,8 +15,7 @@ export class SuggesterIPF extends AbstractInputField<MBLiteral, MBLiteral> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<MBLiteral> {
-		// @ts-ignore
-		return SuggesterComponent;
+		return SuggesterComponent as unknown as InputFieldSvelteComponent<MBLiteral>;
 	}
 
 	protected rawMapValue(value: MBLiteral): MBLiteral {

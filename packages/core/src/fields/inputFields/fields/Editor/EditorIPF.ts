@@ -15,8 +15,7 @@ export class EditorIPF extends AbstractInputField<string, string> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<string> {
-		// @ts-ignore
-		return EditorComponent;
+		return EditorComponent as unknown as InputFieldSvelteComponent<string>;
 	}
 
 	protected rawReverseMapValue(value: string): string | undefined {

@@ -161,7 +161,7 @@ export class LinkVF extends AbstractViewField<MarkdownLink | MarkdownLink[] | un
 	}
 
 	protected async onRerender(_: HTMLElement, value: MarkdownLink | MarkdownLink[] | undefined): Promise<void> {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-call
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- The plain TypeScript Svelte declaration does not expose the component's updateList export.
 		this.component?.updateList(toArray(value));
 	}
 

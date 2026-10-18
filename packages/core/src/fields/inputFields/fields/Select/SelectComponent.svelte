@@ -31,7 +31,7 @@
 	}
 </script>
 
-{#each props.options as option}
+{#each props.options as option, loopIndex (loopIndex)}
 	<div
 		class="mb-select-input-element"
 		class:is-selected={option.value === value}

@@ -26,8 +26,7 @@ export class ToggleIPF extends AbstractInputField<MBLiteral, boolean> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<boolean> {
-		// @ts-ignore
-		return ToggleComponent;
+		return ToggleComponent as unknown as InputFieldSvelteComponent<boolean>;
 	}
 
 	protected rawReverseMapValue(value: MBLiteral): boolean | undefined {

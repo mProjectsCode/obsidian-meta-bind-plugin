@@ -19,7 +19,7 @@
 </script>
 
 <select class="dropdown" bind:value={value} onchange={() => selectOption()}>
-	{#each props.options as option}
+	{#each props.options as option, loopIndex (loopIndex)}
 		<option value={option.value}>{option.name}</option>
 	{/each}
 </select>

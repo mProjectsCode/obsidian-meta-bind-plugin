@@ -19,8 +19,7 @@ export class InlineListSuggesterIPF extends AbstractInputField<MBLiteral[], MBLi
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<MBLiteral[], SvelteExports> {
-		// @ts-ignore
-		return InlineListSuggesterComponent;
+		return InlineListSuggesterComponent as unknown as InputFieldSvelteComponent<MBLiteral[], SvelteExports>;
 	}
 
 	protected rawMapValue(value: MBLiteral[]): MBLiteral[] {

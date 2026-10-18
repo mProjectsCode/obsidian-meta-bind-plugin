@@ -95,7 +95,7 @@
 </script>
 
 <div class="mb-inline-list">
-	{#each value as entry, i}
+	{#each value as entry, i (i)}
 		<div
 			class="mb-inline-list-item"
 			oncontextmenu={e => openContextMenuForElement(e, i)}

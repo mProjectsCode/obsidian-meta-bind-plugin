@@ -37,8 +37,7 @@ export class SliderIPF extends AbstractInputField<number, number> {
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<number> {
-		// @ts-ignore
-		return SliderComponent;
+		return SliderComponent as unknown as InputFieldSvelteComponent<number>;
 	}
 
 	protected rawReverseMapValue(value: number): number | undefined {

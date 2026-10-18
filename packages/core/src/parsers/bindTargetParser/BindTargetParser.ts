@@ -94,7 +94,7 @@ export class BindTargetParser {
 			listenToChildren: unvalidatedBindTargetDeclaration.listenToChildren,
 		};
 
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison -- Source IDs can be custom strings; compare with the built-in scope source.
 		if (source.id === BindTargetStorageType.SCOPE) {
 			return this.resolveScope(bindTargetDeclaration, scope);
 		} else {

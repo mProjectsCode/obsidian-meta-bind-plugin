@@ -162,7 +162,7 @@ function internalStringifyUnknown(literal: unknown, nullAsEmpty: boolean): strin
 		return JSON.stringify(literal);
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-base-to-string
+	// eslint-disable-next-line @typescript-eslint/no-base-to-string -- Objects and functions were handled above; preserve primitive toString formatting.
 	return literal.toString();
 }
 

@@ -14,8 +14,7 @@ export class ImageSuggesterIPF extends AbstractInputField<MBLiteral, string | un
 	}
 
 	protected getSvelteComponent(): InputFieldSvelteComponent<string | undefined> {
-		// @ts-ignore
-		return ImageSuggesterComponent;
+		return ImageSuggesterComponent as unknown as InputFieldSvelteComponent<string | undefined>;
 	}
 
 	protected rawMapValue(value: string): MBLiteral {

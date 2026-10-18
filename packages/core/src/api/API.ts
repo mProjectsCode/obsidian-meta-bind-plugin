@@ -255,7 +255,7 @@ export abstract class API<Components extends MB_Comps> {
 		throw new MetaBindInternalError({
 			errorLevel: ErrorLevel.CRITICAL,
 			effect: 'failed to create inline field',
-			cause: `Invalid inline mdrc type "${type}"`,
+			cause: `Invalid inline mdrc type "${type as string}"`,
 		});
 	}
 
