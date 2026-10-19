@@ -1,8 +1,8 @@
 import { InputFieldArgumentType } from 'meta-bind-core/src/config/FieldConfigs';
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import TextAreaComponent from 'meta-bind-core/src/fields/inputFields/fields/TextArea/TextAreaComponent.svelte';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import { parseUnknownToString } from 'meta-bind-core/src/utils/Literal';
-import TextAreaComponent from 'meta-bind-core/src/fields/inputFields/fields/TextArea/TextAreaComponent.svelte';
 
 export class TextAreaIPF extends AbstractInputField<string, string> {
 	protected filterValue(value: unknown): string | undefined {

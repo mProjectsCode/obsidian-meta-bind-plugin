@@ -25,7 +25,7 @@ export class PropPath {
 	tryGet(obj: unknown): PropAccessResult | undefined {
 		try {
 			return this.get(obj);
-		} catch (_e) {
+		} catch {
 			return undefined;
 		}
 	}

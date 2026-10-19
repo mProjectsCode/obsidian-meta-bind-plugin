@@ -4,14 +4,18 @@ import type { ViewFieldVariable } from 'meta-bind-core/src/fields/viewFields/Vie
 import type { BindTargetDeclaration } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
 import type { MarkdownLink } from 'meta-bind-core/src/parsers/MarkdownLinkParser';
 import { MDLinkParser } from 'meta-bind-core/src/parsers/MarkdownLinkParser';
+import ImageGrid from 'meta-bind-core/src/utils/components/ImageGrid.svelte';
 import { ErrorLevel, MetaBindValidationError } from 'meta-bind-core/src/utils/errors/MetaBindErrors';
 import { Signal } from 'meta-bind-core/src/utils/Signal';
 import { getUUID, toArray } from 'meta-bind-core/src/utils/Utils';
 import { mount, unmount } from 'svelte';
-import ImageGrid from 'meta-bind-core/src/utils/components/ImageGrid.svelte';
+
+interface ImageGridExports {
+	updateImages(images: { link: string; internal: boolean }[]): void;
+}
 
 export class ImageVF extends AbstractViewField<MarkdownLink | MarkdownLink[] | undefined> {
-	component?: ReturnType<typeof ImageGrid>;
+	component?: ImageGridExports;
 	linkVariable?: ViewFieldVariable;
 
 	constructor(mountable: ViewFieldMountable) {
@@ -89,11 +93,10 @@ export class ImageVF extends AbstractViewField<MarkdownLink | MarkdownLink[] | u
 				images: [],
 				mb: this.mountable.mb,
 			},
-		});
+		}) as ImageGridExports;
 	}
 
 	protected async onRerender(_: HTMLElement, value: MarkdownLink | MarkdownLink[] | undefined): Promise<void> {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- The plain TypeScript Svelte declaration does not expose the component's updateImages export.
 		this.component?.updateImages(toArray(value).map(x => ({ link: x.target, internal: x.internal })));
 	}
 

@@ -1,6 +1,7 @@
 import type { MetaBind } from 'meta-bind-core/src';
 import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
 import { FieldMountable } from 'meta-bind-core/src/fields/FieldMountable';
+import MetaBindTableComponent from 'meta-bind-core/src/fields/metaBindTable/MetaBindTableComponent.svelte';
 import { BindTargetScope } from 'meta-bind-core/src/metadata/BindTargetScope';
 import type { MetadataSubscription } from 'meta-bind-core/src/metadata/MetadataSubscription';
 import type { BindTargetDeclaration } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
@@ -11,7 +12,6 @@ import { parsePropPath } from 'meta-bind-core/src/utils/prop/PropParser';
 import { Signal } from 'meta-bind-core/src/utils/Signal';
 import type { Component as SvelteComponent } from 'svelte';
 import { mount, unmount } from 'svelte';
-import MetaBindTableComponent from 'meta-bind-core/src/fields/metaBindTable/MetaBindTableComponent.svelte';
 
 export type MetaBindColumnDeclaration = SimpleInputFieldDeclaration | SimpleViewFieldDeclaration | string;
 

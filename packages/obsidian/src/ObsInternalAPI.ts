@@ -76,7 +76,7 @@ export class ObsInternalAPI extends InternalAPI<ObsMetaBind> {
 		try {
 			getJsEnginePluginAPI(this.omb);
 			return true;
-		} catch (_e) {
+		} catch {
 			return false;
 		}
 	}

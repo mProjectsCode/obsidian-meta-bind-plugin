@@ -1,8 +1,8 @@
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import ImageSuggesterComponent from 'meta-bind-core/src/fields/inputFields/fields/ImageSuggester/ImageSuggesterComponent.svelte';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
 import { isLiteral, stringifyLiteral } from 'meta-bind-core/src/utils/Literal';
-import ImageSuggesterComponent from 'meta-bind-core/src/fields/inputFields/fields/ImageSuggester/ImageSuggesterComponent.svelte';
 
 export class ImageSuggesterIPF extends AbstractInputField<MBLiteral, string | undefined> {
 	protected filterValue(value: unknown): MBLiteral | undefined {

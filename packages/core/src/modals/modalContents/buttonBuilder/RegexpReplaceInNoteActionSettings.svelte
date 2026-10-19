@@ -1,13 +1,10 @@
 <script lang="ts">
-	import type { MetaBind } from 'meta-bind-core/src';
 	import type { RegexpReplaceInNoteButtonAction } from 'meta-bind-core/src/config/ButtonConfig';
 	import SettingComponent from 'meta-bind-core/src/utils/components/SettingComponent.svelte';
 
 	const {
-		mb,
 		action = $bindable(),
 	}: {
-		mb: MetaBind;
 		action: RegexpReplaceInNoteButtonAction;
 	} = $props();
 </script>

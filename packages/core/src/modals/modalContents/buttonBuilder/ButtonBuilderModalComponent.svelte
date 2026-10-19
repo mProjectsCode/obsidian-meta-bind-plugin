@@ -23,7 +23,6 @@
 	import type { ButtonBuilderModal } from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ButtonBuilderModal';
 	import CommandActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/CommandActionSettings.svelte';
 	import CreateNoteActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/CreateNoteActionSettings.svelte';
-	import RunTemplaterFileActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/RunTemplaterFileActionSettings.svelte';
 	import InlineJsActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/InlineJsActionSettings.svelte';
 	import InputActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/InputActionSettings.svelte';
 	import InsertIntoNoteActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/InsertIntoNoteActionSettings.svelte';
@@ -32,6 +31,7 @@
 	import RegexpReplaceInNoteActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/RegexpReplaceInNoteActionSettings.svelte';
 	import ReplaceInNoteActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ReplaceInNoteActionSettings.svelte';
 	import ReplaceSelfActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ReplaceSelfActionSettings.svelte';
+	import RunTemplaterFileActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/RunTemplaterFileActionSettings.svelte';
 	import SleepActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/SleepActionSettings.svelte';
 	import TemplaterCreateNoteActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/TemplaterCreateNoteActionSettings.svelte';
 	import UpdateMetadataActionSettings from 'meta-bind-core/src/modals/modalContents/buttonBuilder/UpdateMetadataActionSettings.svelte';
@@ -242,13 +242,11 @@ Add action of type
 		{/if}
 
 		{#if action.type === ButtonActionType.INPUT}
-			<InputActionSettings bind:action={buttonConfig.actions[i] as InputButtonAction} mb={mb}
-			></InputActionSettings>
+			<InputActionSettings bind:action={buttonConfig.actions[i] as InputButtonAction}></InputActionSettings>
 		{/if}
 
 		{#if action.type === ButtonActionType.SLEEP}
-			<SleepActionSettings bind:action={buttonConfig.actions[i] as SleepButtonAction} mb={mb}
-			></SleepActionSettings>
+			<SleepActionSettings bind:action={buttonConfig.actions[i] as SleepButtonAction}></SleepActionSettings>
 		{/if}
 
 		{#if action.type === ButtonActionType.TEMPLATER_CREATE_NOTE}
@@ -259,7 +257,7 @@ Add action of type
 		{/if}
 
 		{#if action.type === ButtonActionType.UPDATE_METADATA}
-			<UpdateMetadataActionSettings bind:action={buttonConfig.actions[i] as UpdateMetadataButtonAction} mb={mb}
+			<UpdateMetadataActionSettings bind:action={buttonConfig.actions[i] as UpdateMetadataButtonAction}
 			></UpdateMetadataActionSettings>
 		{/if}
 
@@ -276,29 +274,27 @@ Add action of type
 		{/if}
 
 		{#if action.type === ButtonActionType.REPLACE_IN_NOTE}
-			<ReplaceInNoteActionSettings bind:action={buttonConfig.actions[i] as ReplaceInNoteButtonAction} mb={mb}
+			<ReplaceInNoteActionSettings bind:action={buttonConfig.actions[i] as ReplaceInNoteButtonAction}
 			></ReplaceInNoteActionSettings>
 		{/if}
 
 		{#if action.type === ButtonActionType.REGEXP_REPLACE_IN_NOTE}
-			<RegexpReplaceInNoteActionSettings
-				bind:action={buttonConfig.actions[i] as RegexpReplaceInNoteButtonAction}
-				mb={mb}
+			<RegexpReplaceInNoteActionSettings bind:action={buttonConfig.actions[i] as RegexpReplaceInNoteButtonAction}
 			></RegexpReplaceInNoteActionSettings>
 		{/if}
 
 		{#if action.type === ButtonActionType.REPLACE_SELF}
-			<ReplaceSelfActionSettings bind:action={buttonConfig.actions[i] as ReplaceSelfButtonAction} mb={mb}
+			<ReplaceSelfActionSettings bind:action={buttonConfig.actions[i] as ReplaceSelfButtonAction}
 			></ReplaceSelfActionSettings>
 		{/if}
 
 		{#if action.type === ButtonActionType.INSERT_INTO_NOTE}
-			<InsertIntoNoteActionSettings bind:action={buttonConfig.actions[i] as InsertIntoNoteButtonAction} mb={mb}
+			<InsertIntoNoteActionSettings bind:action={buttonConfig.actions[i] as InsertIntoNoteButtonAction}
 			></InsertIntoNoteActionSettings>
 		{/if}
 
 		{#if action.type === ButtonActionType.INLINE_JS}
-			<InlineJsActionSettings bind:action={buttonConfig.actions[i] as InlineJSButtonAction} mb={mb}
+			<InlineJsActionSettings bind:action={buttonConfig.actions[i] as InlineJSButtonAction}
 			></InlineJsActionSettings>
 		{/if}
 	{/each}

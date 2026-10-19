@@ -4,15 +4,19 @@ import type { ViewFieldVariable } from 'meta-bind-core/src/fields/viewFields/Vie
 import type { BindTargetDeclaration } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
 import type { MarkdownLink } from 'meta-bind-core/src/parsers/MarkdownLinkParser';
 import { MDLinkParser } from 'meta-bind-core/src/parsers/MarkdownLinkParser';
+import LinkListComponent from 'meta-bind-core/src/utils/components/LinkListComponent.svelte';
 import { ErrorLevel, MetaBindValidationError } from 'meta-bind-core/src/utils/errors/MetaBindErrors';
 import { stringifyUnknown } from 'meta-bind-core/src/utils/Literal';
 import { Signal } from 'meta-bind-core/src/utils/Signal';
 import { getUUID, toArray } from 'meta-bind-core/src/utils/Utils';
 import { mount, unmount } from 'svelte';
-import LinkListComponent from 'meta-bind-core/src/utils/components/LinkListComponent.svelte';
+
+interface LinkListExports {
+	updateList(links: MarkdownLink[]): void;
+}
 
 export class LinkVF extends AbstractViewField<MarkdownLink | MarkdownLink[] | undefined> {
-	component?: ReturnType<typeof LinkListComponent>;
+	component?: LinkListExports;
 	linkVariable?: ViewFieldVariable;
 	aliasVariable?: ViewFieldVariable | string;
 
@@ -157,11 +161,10 @@ export class LinkVF extends AbstractViewField<MarkdownLink | MarkdownLink[] | un
 			props: {
 				mdLinkList: [],
 			},
-		});
+		}) as LinkListExports;
 	}
 
 	protected async onRerender(_: HTMLElement, value: MarkdownLink | MarkdownLink[] | undefined): Promise<void> {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- The plain TypeScript Svelte declaration does not expose the component's updateList export.
 		this.component?.updateList(toArray(value));
 	}
 

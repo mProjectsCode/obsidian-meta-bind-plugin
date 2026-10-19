@@ -3,11 +3,11 @@ import type { NotePosition } from 'meta-bind-core/src/config/APIConfigs';
 import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
 import type { ButtonConfig, ButtonContext } from 'meta-bind-core/src/config/ButtonConfig';
 import { ButtonClickContext, ButtonClickType } from 'meta-bind-core/src/config/ButtonConfig';
+import ButtonComponent from 'meta-bind-core/src/utils/components/ButtonComponent.svelte';
 import { Mountable } from 'meta-bind-core/src/utils/Mountable';
 import { isTruthy } from 'meta-bind-core/src/utils/Utils';
 import type { Component as SvelteComponent } from 'svelte';
 import { mount, unmount } from 'svelte';
-import ButtonComponent from 'meta-bind-core/src/utils/components/ButtonComponent.svelte';
 
 export class ButtonField extends Mountable {
 	mb: MetaBind;

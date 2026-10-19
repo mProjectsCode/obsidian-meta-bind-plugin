@@ -1,7 +1,7 @@
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import DateComponent from 'meta-bind-core/src/fields/inputFields/fields/Date/DateComponent.svelte';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import { parseUnknownToString } from 'meta-bind-core/src/utils/Literal';
-import DateComponent from 'meta-bind-core/src/fields/inputFields/fields/Date/DateComponent.svelte';
 
 export class DateIPF extends AbstractInputField<string, string> {
 	protected filterValue(value: unknown): string | undefined {

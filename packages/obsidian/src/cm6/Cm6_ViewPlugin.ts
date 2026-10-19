@@ -241,7 +241,7 @@ export function createMarkdownRenderChildWidgetEditorPlugin(mb: ObsMetaBind) {
 				try {
 					const extendedContent = Cm6_Util.getContent(view.state, from - 1, to + 1);
 					trulyInline = extendedContent.startsWith('`') && extendedContent.endsWith('`');
-				} catch (_) {
+				} catch {
 					// we failed to read one more character before and after the node, so we assume it is not truly inline
 				}
 				const content = Cm6_Util.getContent(view.state, from, to);

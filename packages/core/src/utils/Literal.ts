@@ -162,8 +162,8 @@ function internalStringifyUnknown(literal: unknown, nullAsEmpty: boolean): strin
 		return JSON.stringify(literal);
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-base-to-string -- Objects and functions were handled above; preserve primitive toString formatting.
-	return literal.toString();
+	// Only primitives remain after the nullish, function, and object guards above.
+	return (literal as string | number | boolean | bigint | symbol).toString();
 }
 
 export function stringifyAndLinkUnknown(

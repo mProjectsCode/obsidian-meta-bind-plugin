@@ -1,7 +1,7 @@
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import EditorComponent from 'meta-bind-core/src/fields/inputFields/fields/Editor/EditorComponent.svelte';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import { isLiteral } from 'meta-bind-core/src/utils/Literal';
-import EditorComponent from 'meta-bind-core/src/fields/inputFields/fields/Editor/EditorComponent.svelte';
 
 export class EditorIPF extends AbstractInputField<string, string> {
 	mdUnloadCallback: (() => void) | undefined;

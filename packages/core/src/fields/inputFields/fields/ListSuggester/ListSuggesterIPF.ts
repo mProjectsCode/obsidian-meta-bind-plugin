@@ -1,9 +1,9 @@
 import { InputFieldArgumentType } from 'meta-bind-core/src/config/FieldConfigs';
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import ListSuggesterComponent from 'meta-bind-core/src/fields/inputFields/fields/ListSuggester/ListSuggesterComponent.svelte';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
 import { parseUnknownToLiteralArray } from 'meta-bind-core/src/utils/Literal';
-import ListSuggesterComponent from 'meta-bind-core/src/fields/inputFields/fields/ListSuggester/ListSuggesterComponent.svelte';
 
 interface SvelteExports {
 	pushValue: (value: MBLiteral) => void;

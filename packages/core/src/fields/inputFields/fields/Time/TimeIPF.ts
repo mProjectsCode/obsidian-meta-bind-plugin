@@ -1,7 +1,7 @@
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import TimeComponent from 'meta-bind-core/src/fields/inputFields/fields/Time/TimeComponent.svelte';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import { parseUnknownToString } from 'meta-bind-core/src/utils/Literal';
-import TimeComponent from 'meta-bind-core/src/fields/inputFields/fields/Time/TimeComponent.svelte';
 
 export class TimeIPF extends AbstractInputField<string, string> {
 	protected filterValue(value: unknown): string | undefined {

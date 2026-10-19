@@ -117,7 +117,7 @@ export class ButtonManager {
 			return;
 		}
 
-		for (const [_, fileButtonLoadListener] of loadListeners) {
+		for (const [, fileButtonLoadListener] of loadListeners) {
 			fileButtonLoadListener(config);
 		}
 	}

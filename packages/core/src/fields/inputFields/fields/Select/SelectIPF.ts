@@ -1,12 +1,12 @@
 import { InputFieldArgumentType } from 'meta-bind-core/src/config/FieldConfigs';
 import { AbstractInputField } from 'meta-bind-core/src/fields/inputFields/AbstractInputField';
+import SelectComponent from 'meta-bind-core/src/fields/inputFields/fields/Select/SelectComponent.svelte';
 import type { InputFieldMountable } from 'meta-bind-core/src/fields/inputFields/InputFieldMountable';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import type { OptionSourceOption } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceTypes';
 import { deduplicateOptions } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceUtils';
 import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
 import { parseUnknownToLiteral } from 'meta-bind-core/src/utils/Literal';
-import SelectComponent from 'meta-bind-core/src/fields/inputFields/fields/Select/SelectComponent.svelte';
 
 export class SelectIPF extends AbstractInputField<MBLiteral, MBLiteral> {
 	options: OptionSourceOption[];

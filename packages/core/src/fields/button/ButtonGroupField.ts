@@ -4,10 +4,10 @@ import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
 import type { ButtonConfig } from 'meta-bind-core/src/config/ButtonConfig';
 import { ButtonStyleType } from 'meta-bind-core/src/config/ButtonConfig';
 import { ButtonField } from 'meta-bind-core/src/fields/button/ButtonField';
+import ButtonComponent from 'meta-bind-core/src/utils/components/ButtonComponent.svelte';
 import { Mountable } from 'meta-bind-core/src/utils/Mountable';
 import type { Component as SvelteComponent } from 'svelte';
 import { mount, unmount } from 'svelte';
-import ButtonComponent from 'meta-bind-core/src/utils/components/ButtonComponent.svelte';
 
 export class ButtonGroupField extends Mountable {
 	mb: MetaBind;

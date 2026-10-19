@@ -1,9 +1,9 @@
 import type { MetaBind } from 'meta-bind-core/src';
 import type { ButtonConfig } from 'meta-bind-core/src/config/ButtonConfig';
 import { ModalContent } from 'meta-bind-core/src/modals/ModalContent';
+import ButtonBuilderModalComponent from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ButtonBuilderModalComponent.svelte';
 import type { Component as SvelteComponent } from 'svelte';
 import { mount, unmount } from 'svelte';
-import ButtonBuilderModalComponent from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ButtonBuilderModalComponent.svelte';
 
 export interface ButtonBuilderModalOptions {
 	onOkay: (config: ButtonConfig) => void;
