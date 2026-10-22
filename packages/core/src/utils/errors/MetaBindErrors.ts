@@ -67,7 +67,11 @@ export abstract class MetaBindError extends Error {
 	}
 
 	public log(): void {
-		console.log(this.message, this.stack, this.context);
+		if (this.errorLevel === ErrorLevel.WARNING) {
+			console.warn(this.message, this.stack, this.context);
+		} else {
+			console.error(this.message, this.stack, this.context);
+		}
 	}
 }
 

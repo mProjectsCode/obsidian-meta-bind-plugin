@@ -76,7 +76,7 @@ export class PublishMetaBind extends MetaBind<PublishComponents> {
 
 	onLoad(): void {
 		if (MB_DEBUG) {
-			console.log('meta-bind-publish | loaded');
+			console.debug('meta-bind-publish | loaded');
 		}
 
 		this.updateInternalSettings();
@@ -181,7 +181,7 @@ export class PublishMetaBind extends MetaBind<PublishComponents> {
 
 	onUnload(): void {
 		if (MB_DEBUG) {
-			console.log('meta-bind-publish | unloaded');
+			console.debug('meta-bind-publish | unloaded');
 		}
 	}
 

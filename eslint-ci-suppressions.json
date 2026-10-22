@@ -1,0 +1,7 @@
+{
+	"packages/obsidian/src/main.ts": {
+		"obsidianmd/rule-custom-message": {
+			"count": 2
+		}
+	}
+}

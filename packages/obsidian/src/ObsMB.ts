@@ -305,7 +305,7 @@ export class ObsMetaBind extends MetaBind<ObsComponents> {
 	private addStatusBarBuildIndicator(): void {
 		if (this.build === MetaBindBuild.DEV) {
 			const item = this.plugin.addStatusBarItem();
-			item.setText('Meta Bind Dev Build');
+			item.setText('Meta Bind dev build');
 			item.addClass('mb-error');
 			this.plugin.register(() => item.remove());
 		}

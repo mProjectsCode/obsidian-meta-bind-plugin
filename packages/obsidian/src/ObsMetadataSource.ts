@@ -54,7 +54,7 @@ export class ObsMetadataSource extends FilePathMetadataSource<ObsMetadataCacheIt
 		const frontmatter = this.mb.app.metadataCache.getFileCache(file)?.frontmatter;
 
 		if (MB_DEBUG) {
-			console.log('meta-bind | Obs Source >> loaded frontmatter', structuredClone(frontmatter), storagePath);
+			console.debug('meta-bind | Obs Source >> loaded frontmatter', structuredClone(frontmatter), storagePath);
 		}
 
 		return {

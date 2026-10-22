@@ -15,9 +15,10 @@ export default class ObsMetaBindPlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		if (MB_DEBUG) {
-			console.log(`meta-bind | Main >> loading`);
+			console.debug(`meta-bind | Main >> loading`);
 		}
 		if (MB_DEBUG) {
+			// CI baseline: measure startup only in debug builds; paired with timeEnd below.
 			console.time('meta-bind | Main >> load-time');
 		}
 
@@ -30,6 +31,7 @@ export default class ObsMetaBindPlugin extends Plugin {
 		this.mb.updateInternalSettings(this.settings);
 
 		if (MB_DEBUG) {
+			// CI baseline: finish the debug-only startup timer started above.
 			console.timeEnd('meta-bind | Main >> load-time');
 		}
 	}
@@ -38,13 +40,13 @@ export default class ObsMetaBindPlugin extends Plugin {
 		this.mb.destroy();
 
 		if (MB_DEBUG) {
-			console.log(`meta-bind | Main >> unload`);
+			console.debug(`meta-bind | Main >> unload`);
 		}
 	}
 
 	async loadSettings(): Promise<void> {
 		if (MB_DEBUG) {
-			console.log(`meta-bind | Main >> loading settings`);
+			console.debug(`meta-bind | Main >> loading settings`);
 		}
 
 		const loadedSettings = ((await this.loadData()) ?? {}) as Partial<MetaBindPluginSettings>;
@@ -67,7 +69,7 @@ export default class ObsMetaBindPlugin extends Plugin {
 
 	async saveSettings(): Promise<void> {
 		if (MB_DEBUG) {
-			console.log(`meta-bind | Main >> settings save`);
+			console.debug(`meta-bind | Main >> settings save`);
 		}
 
 		await this.saveData(this.settings);

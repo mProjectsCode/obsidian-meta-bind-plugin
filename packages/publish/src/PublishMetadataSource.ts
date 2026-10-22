@@ -22,7 +22,7 @@ export class PublishMetadataSource extends FilePathMetadataSource<FilePathMetada
 		const frontmatter = publish.site.cache.cache[storagePath]?.frontmatter;
 
 		if (MB_DEBUG) {
-			console.log('meta-bind | Obs Source >> loaded frontmatter', structuredClone(frontmatter), storagePath);
+			console.debug('meta-bind | Obs Source >> loaded frontmatter', structuredClone(frontmatter), storagePath);
 		}
 
 		return {

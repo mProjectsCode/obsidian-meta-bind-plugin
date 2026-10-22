@@ -160,14 +160,6 @@ export class MetaBindSettingTab extends PluginSettingTab {
 		});
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-		containerEl.createEl('p', {
-			text: 'Meta Bind settings require Obsidian 1.13.0 or newer. This app appears to be running an older version.',
-		});
-	}
-
 	private addQuickAccessButtons(setting: Setting): void {
 		setting
 			.addButton(cb => {

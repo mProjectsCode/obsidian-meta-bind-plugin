@@ -601,7 +601,7 @@ export class MetadataManager {
 		}
 
 		if (MB_DEBUG) {
-			console.log(
+			console.debug(
 				`meta-bind | MetadataManager >> external update in source "${source.id}" and storage path "${storagePath}"`,
 				value,
 			);
@@ -625,7 +625,7 @@ export class MetadataManager {
 		}
 
 		if (MB_DEBUG) {
-			console.log(`meta-bind | MetadataManager >> external update >> updated ${updatedCount} subscriptions`);
+			console.debug(`meta-bind | MetadataManager >> external update >> updated ${updatedCount} subscriptions`);
 		}
 	}
 
