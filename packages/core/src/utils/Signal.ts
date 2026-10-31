@@ -112,6 +112,13 @@ export class MappedSignal<R, T> extends Notifier<T, Listener<T>> implements Writ
 		this.value = value;
 		this.notifyListeners(value);
 	}
+
+	/**
+	 * Updates the value without notifying listeners.
+	 */
+	public setSilent(value: T): void {
+		this.value = value;
+	}
 }
 
 export class ComputedSignal<R, T> extends Notifier<T, Listener<T>> implements Writable<T> {

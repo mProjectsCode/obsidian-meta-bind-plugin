@@ -141,7 +141,11 @@ export abstract class AbstractInputField<
 			this.getSvelteComponent(),
 			value => {
 				this.updateDataAttributes(value);
-				this.notifySubscription(this.mapValue(value));
+				const mappedValue = this.mapValue(value);
+				// The metadata manager doesn't echo updates back to the originating subscription,
+				// so the signal has to be kept in sync here to not serve stale values.
+				this.inputSignal?.setSilent(mappedValue);
+				this.notifySubscription(mappedValue);
 			},
 		);
 
