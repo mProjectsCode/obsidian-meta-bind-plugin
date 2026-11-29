@@ -1,6 +1,6 @@
 import type { DomHelpers } from 'meta-bind-core/src/api/DomHelpers';
 import type { ContextMenuItemDefinition, IContextMenu } from 'meta-bind-core/src/utils/IContextMenu';
-import { Menu } from 'obsidian';
+import { Menu, Notice } from 'obsidian';
 
 export class ObsContextMenu implements IContextMenu {
 	menu: Menu;
@@ -21,7 +21,18 @@ export class ObsContextMenu implements IContextMenu {
 				if (item.warning) {
 					menuItem.setWarning(item.warning);
 				}
-				menuItem.onClick(item.onclick);
+				menuItem.onClick(() => {
+					// Run after the menu has finished closing, so that focus restoration
+					// and the editor re-rendering can't swallow a modal opened by the action.
+					window.setTimeout(() => {
+						try {
+							item.onclick();
+						} catch (e) {
+							console.error(`Meta Bind: context menu action "${item.name}" failed`, e);
+							new Notice(`Meta Bind: "${item.name}" failed, see the console for details.`);
+						}
+					}, 0);
+				});
 			});
 		}
 	}
