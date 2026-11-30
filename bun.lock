@@ -6,8 +6,8 @@
       "name": "obsidian-meta-bind-plugin",
       "devDependencies": {
         "@happy-dom/global-registrator": "^20.10.4",
-        "@lemons_dev/eslint-config-obsidian": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/eslint-config-v0.1.4/eslint-config-v0.1.4.tgz",
-        "@lemons_dev/lemons-obsidian-plugin-automation": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/automation-v0.2.8/automation-v0.2.8.tgz",
+        "@lemons_dev/eslint-config-obsidian": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/eslint-config-v0.1.5/eslint-config-v0.1.5.tgz",
+        "@lemons_dev/lemons-obsidian-plugin-automation": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/automation-v0.2.9/automation-v0.2.9.tgz",
         "@sveltejs/vite-plugin-svelte": "7.1.2",
         "@types/bun": "1.3.14",
         "@types/node": "25.5.0",
@@ -140,9 +140,9 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@lemons_dev/eslint-config-obsidian": ["@lemons_dev/eslint-config-obsidian@https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/eslint-config-v0.1.4/eslint-config-v0.1.4.tgz", { "dependencies": { "@eslint/js": "9.39.4", "eslint-plugin-obsidianmd": "0.4.2", "eslint-plugin-svelte": "3.19.0", "globals": "14.0.0", "prettier-plugin-svelte": "4.1.1", "typescript-eslint": "8.61.1" }, "peerDependencies": { "eslint": "^9.39.4", "prettier": "^3.8.4", "svelte": "^5.0.0", "typescript": ">=5.9.3 <6.1.0" }, "optionalPeers": ["prettier", "svelte"] }, "sha512-ziLvnJOshtocWFT1E9W+6nRHvXX7EW8f76LQteY550FW/eDyTiTFfbSiAudSpC3yqMAaG0j1O6Sqs5pA85LT5Q=="],
+    "@lemons_dev/eslint-config-obsidian": ["@lemons_dev/eslint-config-obsidian@https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/eslint-config-v0.1.5/eslint-config-v0.1.5.tgz", { "dependencies": { "@eslint/js": "9.39.4", "eslint-plugin-obsidianmd": "0.4.2", "eslint-plugin-svelte": "3.19.0", "globals": "14.0.0", "prettier-plugin-svelte": "4.1.1", "typescript-eslint": "8.61.1" }, "peerDependencies": { "eslint": "^9.39.4", "prettier": "^3.8.4", "svelte": "^5.0.0", "typescript": ">=5.9.3 <6.1.0" }, "optionalPeers": ["prettier", "svelte"] }, "sha512-GJKGH7OqnKTohF3erW34u3r60Lg2TnyrizjUzhWBTfuhxAXGL8OASmX7Ll6QAzyek8EIqG2P6wKj3ytLnDBrCw=="],
 
-    "@lemons_dev/lemons-obsidian-plugin-automation": ["@lemons_dev/lemons-obsidian-plugin-automation@https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/automation-v0.2.8/automation-v0.2.8.tgz", { "dependencies": { "@lemons_dev/parsinom": "^0.2.1", "moment": "^2.30.1", "string-argv": "^0.3.2" }, "peerDependencies": { "vite": "^8.1.3" }, "bin": { "lemons-automation": "bin/lemons-automation.js" } }, "sha512-RHDMDI3XE8QW68wLLt/2r0VPLIXbGAx5e3XqaNa3OVN9doj1akxxFXFXztKVYq8o6aohmrZI2D8ixRtqu+xO0A=="],
+    "@lemons_dev/lemons-obsidian-plugin-automation": ["@lemons_dev/lemons-obsidian-plugin-automation@https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/automation-v0.2.9/automation-v0.2.9.tgz", { "dependencies": { "@lemons_dev/parsinom": "^0.2.1", "moment": "^2.30.1", "string-argv": "^0.3.2" }, "peerDependencies": { "vite": "^8.1.3" }, "bin": { "lemons-automation": "bin/lemons-automation.js" } }, "sha512-EWkCB+GAFYTWnKcsxS5Qqg7qAAqfSYXAvQ3ZQP5BdHxOJSpWRjYrKHOc9SH+sJU/ishUvm4VkWxZ8dQ2ogJYlQ=="],
 
     "@lemons_dev/obsidian-js-engine-api": ["@lemons_dev/obsidian-js-engine-api@https://github.com/mProjectsCode/obsidian-js-engine-plugin/releases/download/0.3.6/obsidian-js-engine-api.tgz", { "peerDependencies": { "obsidian": ">=1.4.0" } }, "sha512-hGzLpkvtvz5119FfMv7HmN/YdH+g0P2es04hT1DEcQNQbrJxiaKC0gT8pRlEwKrfhvUBb/zDmvhLU6Smk3eLrQ=="],
 

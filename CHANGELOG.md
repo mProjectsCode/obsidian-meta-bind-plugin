@@ -1,5 +1,28 @@
 # Obsidian Meta Bind Changelog
 
+# Unreleased
+
+New Features
+
+- Added `optionSource` to select and suggester input fields, including inline, list, and image variants. It generates options from vault files, folders, or tags and supports filters such as folder path, file extension, and file tag.
+
+Changes
+
+- Improved Live Preview performance by reusing unchanged inline widgets and skipping unnecessary updates
+- Deferred rebuilding inline widgets during input method editor (IME) composition [#667](https://github.com/mProjectsCode/obsidian-meta-bind-plugin/issues/667)
+- Preserved blank lines when parsing `meta-bind` code blocks for syntax highlighting
+- Suggester fields now show each option value only once
+
+Bug Fixes
+
+- Inline buttons that are already rendered stay usable when their defining button block unloads [#542](https://github.com/mProjectsCode/obsidian-meta-bind-plugin/issues/542)
+- Fixed `image` view fields failing to display vault images linked by filename or by a path relative to the note
+
+Misc
+
+- Updated build and release automation and dependencies
+- Addressed Obsidian plugin review findings
+
 # 1.5.1
 
 Changes

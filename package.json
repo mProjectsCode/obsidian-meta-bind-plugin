@@ -16,11 +16,10 @@
 		"svelte-check": "svelte-check --compiler-warnings \"state_referenced_locally:ignore\"",
 		"check": "bun run format:check && bun run typecheck && bun run typecheck:tools && bun run svelte-check && bun run lint && bun run test",
 		"clean": "rm -rf dist node_modules packages/*/node_modules bun.lock",
-		"release": "bun run release:prepare",
+		"release": "lemons-automation release",
 		"lint:review": "eslint . --config eslint.review.config.mjs",
 		"verify": "bun run check && bun run build && lemons-automation validate",
-		"release:prepare": "lemons-automation release:prepare",
-		"package": "lemons-automation package",
+		"package": "bun run build && lemons-automation package",
 		"typecheck:tools": "tsc --noEmit -p tsconfig.tools.json"
 	},
 	"keywords": [],
@@ -28,7 +27,7 @@
 	"license": "GPL-3.0",
 	"devDependencies": {
 		"@happy-dom/global-registrator": "^20.10.4",
-		"@lemons_dev/lemons-obsidian-plugin-automation": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/automation-v0.2.8/automation-v0.2.8.tgz",
+		"@lemons_dev/lemons-obsidian-plugin-automation": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/automation-v0.2.9/automation-v0.2.9.tgz",
 		"@sveltejs/vite-plugin-svelte": "7.1.2",
 		"@types/bun": "1.3.14",
 		"eslint": "9.39.4",
@@ -40,7 +39,7 @@
 		"typescript": "6.0.3",
 		"vite": "8.1.3",
 		"yaml": "^2.9.0",
-		"@lemons_dev/eslint-config-obsidian": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/eslint-config-v0.1.4/eslint-config-v0.1.4.tgz",
+		"@lemons_dev/eslint-config-obsidian": "https://github.com/mProjectsCode/lemons-obsidian-plugin-helpers/releases/download/eslint-config-v0.1.5/eslint-config-v0.1.5.tgz",
 		"@types/node": "25.5.0",
 		"svelte": "5.56.3"
 	},

@@ -97,7 +97,14 @@ export class ImageVF extends AbstractViewField<MarkdownLink | MarkdownLink[] | u
 	}
 
 	protected async onRerender(_: HTMLElement, value: MarkdownLink | MarkdownLink[] | undefined): Promise<void> {
-		this.component?.updateImages(toArray(value).map(x => ({ link: x.target, internal: x.internal })));
+		this.component?.updateImages(
+			toArray(value).map(x => ({
+				link: x.internal
+					? (this.mb.file.getPathByName(x.target, this.mountable.getFilePath()) ?? x.target)
+					: x.target,
+				internal: x.internal,
+			})),
+		);
 	}
 
 	protected onUnmount(): void {
