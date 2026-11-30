@@ -3,7 +3,7 @@ import { P_UTILS, P } from '@lemons_dev/parsinom';
 import type { UnvalidatedFieldArgument } from 'meta-bind-core/src/parsers/FieldDeclaration';
 import type { PartialUnvalidatedInputFieldDeclaration } from 'meta-bind-core/src/parsers/inputFieldParser/InputFieldDeclaration';
 import { P_BindTarget } from 'meta-bind-core/src/parsers/nomParsers/BindTargetNomParsers';
-import { P_FieldArguments } from 'meta-bind-core/src/parsers/nomParsers/FieldArgumentNomParsers';
+import { P_InputFieldArguments } from 'meta-bind-core/src/parsers/nomParsers/FieldArgumentNomParsers';
 import { createResultNode, P_Ident, P_IdentWithSpaces } from 'meta-bind-core/src/parsers/nomParsers/GeneralNomParsers';
 
 export const P_InnerInputFieldDeclaration: Parser<PartialUnvalidatedInputFieldDeclaration> = P.sequenceMap(
@@ -16,7 +16,7 @@ export const P_InnerInputFieldDeclaration: Parser<PartialUnvalidatedInputFieldDe
 		} satisfies PartialUnvalidatedInputFieldDeclaration;
 	},
 	P_Ident.node(createResultNode).trim(P_UTILS.optionalWhitespace()).describe('input field type'),
-	P_FieldArguments.trim(P_UTILS.optionalWhitespace())
+	P_InputFieldArguments.trim(P_UTILS.optionalWhitespace())
 		.wrap(P.string('(').describe('arguments paren "("'), P.string(')').describe('arguments paren ")"'))
 		.trim(P_UTILS.optionalWhitespace())
 		.optional([] as UnvalidatedFieldArgument[]),
@@ -35,7 +35,7 @@ export const P_InnerPartialInputFieldDeclaration: Parser<PartialUnvalidatedInput
 		} satisfies PartialUnvalidatedInputFieldDeclaration;
 	},
 	P_Ident.node(createResultNode).trim(P_UTILS.optionalWhitespace()).optional().describe('input field type'),
-	P_FieldArguments.trim(P_UTILS.optionalWhitespace())
+	P_InputFieldArguments.trim(P_UTILS.optionalWhitespace())
 		.wrap(P.string('(').describe('arguments paren "("'), P.string(')').describe('arguments paren ")"'))
 		.trim(P_UTILS.optionalWhitespace())
 		.optional([] as UnvalidatedFieldArgument[]),

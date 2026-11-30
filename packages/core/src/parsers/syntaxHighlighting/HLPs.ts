@@ -1,10 +1,15 @@
 import type { Parser } from '@lemons_dev/parsinom';
 import { P_UTILS, P } from '@lemons_dev/parsinom';
 import { P_MetadataPath } from 'meta-bind-core/src/parsers/nomParsers/BindTargetNomParsers';
-import { P_NonStringArgumentValue } from 'meta-bind-core/src/parsers/nomParsers/FieldArgumentNomParsers';
+import {
+	OPTION_LABEL_SEPARATOR,
+	OPTIONS_ARGUMENT_NAME,
+	P_NonStringArgumentValue,
+	P_UnquotedOptionValue,
+} from 'meta-bind-core/src/parsers/nomParsers/FieldArgumentNomParsers';
 import { P_FilePath, P_Ident, P_SingleQuotedString } from 'meta-bind-core/src/parsers/nomParsers/GeneralNomParsers';
 import { P_ViewFieldTemplateString } from 'meta-bind-core/src/parsers/nomParsers/ViewFieldNomParsers';
-import type { Highlight } from 'meta-bind-core/src/parsers/syntaxHighlighting/Highlight';
+import { Highlight } from 'meta-bind-core/src/parsers/syntaxHighlighting/Highlight';
 import { HLPUtils, MB_TokenClass } from 'meta-bind-core/src/parsers/syntaxHighlighting/HLPUtils';
 
 const HLP_Ident = HLPUtils.highlight(P_Ident, MB_TokenClass.IDENT);
@@ -19,11 +24,33 @@ const HLP_SingleQuotedString = HLPUtils.highlight(P_SingleQuotedString, MB_Token
 const HLP_NonStringArgumentValue = HLPUtils.highlight(P_NonStringArgumentValue, MB_TokenClass.IDENT);
 const HLP_ArgumentValue = P.or(HLP_NonStringArgumentValue, HLP_SingleQuotedString);
 const HLP_ArgumentValues = HLPUtils.separateBy(HLP_ArgumentValue, HLP_Comma.trim(P_UTILS.optionalWhitespace()));
-const HLP_FieldArgument = HLPUtils.sequence(
-	HLP_Keyword,
-	HLPUtils.sequence(HLP_ParenL, HLP_ArgumentValues.trim(P_UTILS.optionalWhitespace()), HLP_ParenR).optional(),
-);
+const HLP_FieldArgumentValues = HLPUtils.sequence(
+	HLP_ParenL,
+	HLP_ArgumentValues.trim(P_UTILS.optionalWhitespace()),
+	HLP_ParenR,
+).optional();
+const HLP_FieldArgument = HLPUtils.sequence(HLP_Keyword, HLP_FieldArgumentValues);
 const HLP_FieldArguments = HLPUtils.separateBy(HLP_FieldArgument, HLP_Comma.trim(P_UTILS.optionalWhitespace()));
+
+const HLP_OptionValue = P.or(
+	HLP_SingleQuotedString,
+	HLPUtils.highlight(P_UnquotedOptionValue, MB_TokenClass.IDENT),
+).trim(P_UTILS.optionalWhitespace());
+const HLP_OptionEntry = HLPUtils.sequence(
+	HLP_OptionValue,
+	HLPUtils.sequence(HLPUtils.highlightStr(OPTION_LABEL_SEPARATOR, MB_TokenClass.CONTROL), HLP_OptionValue).optional(),
+);
+const HLP_OptionsEntries = HLPUtils.sequence(HLP_ParenL, HLP_OptionEntry.separateByNotEmpty(HLP_Comma), HLP_ParenR);
+const HLP_InputFieldArgument = P_Ident.marker().chain(({ value: name, range }) =>
+	(name === OPTIONS_ARGUMENT_NAME ? HLP_OptionsEntries : HLP_FieldArgumentValues).map(highlights => [
+		new Highlight(range, MB_TokenClass.KEYWORD),
+		...(highlights ?? []),
+	]),
+);
+const HLP_InputFieldArguments = HLPUtils.separateBy(
+	HLP_InputFieldArgument,
+	HLP_Comma.trim(P_UTILS.optionalWhitespace()),
+);
 
 export const HLP_BindTarget: Parser<Highlight[]> = HLPUtils.sequence(
 	HLPUtils.sequence(HLP_Ident, HLPUtils.highlightStr('^', MB_TokenClass.CONTROL)).optional(),
@@ -36,7 +63,7 @@ export const HLP_BindTarget: Parser<Highlight[]> = HLPUtils.sequence(
 
 const HLP_InnerInputFieldDeclaration = HLPUtils.sequence(
 	HLP_Keyword.trim(P_UTILS.optionalWhitespace()),
-	HLPUtils.sequence(HLP_ParenL, HLP_FieldArguments.trim(P_UTILS.optionalWhitespace()), HLP_ParenR)
+	HLPUtils.sequence(HLP_ParenL, HLP_InputFieldArguments.trim(P_UTILS.optionalWhitespace()), HLP_ParenR)
 		.trim(P_UTILS.optionalWhitespace())
 		.optional(),
 	HLPUtils.sequence(
@@ -48,7 +75,7 @@ const HLP_InnerInputFieldDeclaration = HLPUtils.sequence(
 );
 const HLP_InnerPartialInputFieldDeclaration = HLPUtils.sequence(
 	HLP_Keyword.trim(P_UTILS.optionalWhitespace()).optional(),
-	HLPUtils.sequence(HLP_ParenL, HLP_FieldArguments.trim(P_UTILS.optionalWhitespace()), HLP_ParenR)
+	HLPUtils.sequence(HLP_ParenL, HLP_InputFieldArguments.trim(P_UTILS.optionalWhitespace()), HLP_ParenR)
 		.trim(P_UTILS.optionalWhitespace())
 		.optional(),
 	HLPUtils.sequence(

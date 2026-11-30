@@ -5,6 +5,7 @@
 New Features
 
 - Added `optionSource` to select and suggester input fields, including inline, list, and image variants. It generates options from vault files, folders, or tags and supports filters such as folder path, file extension, and file tag.
+- Added `options(value => label, value)` to define multiple options in one input field argument. A value without a label doubles as its display label.
 
 Changes
 
