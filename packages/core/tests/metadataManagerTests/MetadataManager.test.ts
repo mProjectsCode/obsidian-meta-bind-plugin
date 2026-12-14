@@ -351,6 +351,242 @@ describe('metadata manager', () => {
 	});
 });
 
+describe('metadata manager write-back', () => {
+	let manager: MetadataManager;
+	let testSource: TestMetadataSource;
+
+	beforeEach(() => {
+		manager = new MetadataManager();
+		testSource = new TestMetadataSource(BindTargetStorageType.FRONTMATTER, manager, {
+			[testFilePath]: { var1: 1, var2: 2 },
+		});
+		manager.registerSource(testSource);
+	});
+
+	test('should not lose a write that lands while the write-back is in progress', async () => {
+		const bindTarget = createBindTarget(testFilePath, ['var1']);
+		subscribe(manager, bindTarget);
+
+		manager.write(42, bindTarget);
+		const cacheItem = testSource.getCacheItems()[0];
+
+		// record what each write-back sees, since `data` already holds the newest value right after a write
+		const syncedData: Metadata[] = [];
+		const originalSync = testSource.syncExternal.bind(testSource);
+		// hold the first write-back open, so that a second write can land while it is awaited
+		let releaseSync: () => void = () => {};
+		const syncSpy = spyOn(testSource, 'syncExternal')
+			.mockImplementationOnce(item => {
+				syncedData.push(structuredClone(item.data));
+				return new Promise<void>(resolve => (releaseSync = resolve));
+			})
+			.mockImplementation(item => {
+				syncedData.push(structuredClone(item.data));
+				return originalSync(item);
+			});
+
+		const cyclePromise = manager.cycle();
+		expect(syncSpy).toHaveBeenCalledTimes(1);
+
+		// this write lands during the await; the write-back in progress has already read the old value
+		manager.write(43, bindTarget);
+		releaseSync();
+		await cyclePromise;
+
+		// the second write has not been written back yet, so the cache item must still be dirty
+		expect(cacheItem.dirty).toBe(true);
+
+		// the next cycle writes it back
+		await manager.cycle();
+
+		expect(syncSpy).toHaveBeenCalledTimes(2);
+		expect(syncedData[0].var1).toBe(42);
+		expect(syncedData[1].var1).toBe(43);
+		expect(cacheItem.dirty).toBe(false);
+	});
+
+	test('should keep a cache item dirty when its write-back fails', async () => {
+		const bindTarget = createBindTarget(testFilePath, ['var1']);
+		subscribe(manager, bindTarget);
+
+		manager.write(42, bindTarget);
+		const cacheItem = testSource.getCacheItems()[0];
+
+		const warnSpy = spyOn(console, 'warn').mockImplementation(() => {});
+		const syncSpy = spyOn(testSource, 'syncExternal').mockImplementationOnce(() =>
+			Promise.reject(new Error('sync failed')),
+		);
+
+		await manager.cycle();
+		warnSpy.mockRestore();
+
+		expect(cacheItem.dirty).toBe(true);
+
+		await manager.cycle();
+
+		expect(syncSpy).toHaveBeenCalledTimes(2);
+		expect(cacheItem.dirty).toBe(false);
+	});
+
+	test('should not garbage collect an inactive cache item while a newer write waits to be synced', async () => {
+		const bindTarget = createBindTarget(testFilePath, ['var1']);
+		const s1 = subscribe(manager, bindTarget);
+
+		manager.write(42, bindTarget);
+		s1.subscription.unsubscribe();
+
+		// the item has no listeners and this cycle pushes it past the inactivity threshold
+		const cacheItem = testSource.getCacheItems()[0];
+		cacheItem.cyclesWithoutListeners = METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD;
+
+		// hold the write-back open, so that a second write can land while it is awaited
+		const originalSync = testSource.syncExternal.bind(testSource);
+		let releaseSync: () => void = () => {};
+		spyOn(testSource, 'syncExternal')
+			.mockImplementationOnce(item => {
+				const data = structuredClone(item.data);
+				return new Promise<void>(resolve => {
+					releaseSync = (): void => {
+						testSource.externalMetadata[testFilePath] = data;
+						resolve();
+					};
+				});
+			})
+			.mockImplementation(item => originalSync(item));
+
+		const cyclePromise = manager.cycle();
+		manager.write(43, bindTarget);
+		releaseSync();
+		await cyclePromise;
+
+		// the newer write has not been synced yet, so the item must not be dropped
+		expect(cacheItem.dirty).toBe(true);
+		expect(testSource.getCacheItems()).toContain(cacheItem);
+
+		// the next cycle syncs it, and then the clean item is collected as before
+		await manager.cycle();
+
+		expect(testSource.externalMetadata[testFilePath].var1).toBe(43);
+		expect(testSource.getCacheItems().length).toBe(0);
+	});
+
+	test('should not garbage collect an inactive cache item when a write lands during a failed write-back', async () => {
+		const bindTarget = createBindTarget(testFilePath, ['var1']);
+		const s1 = subscribe(manager, bindTarget);
+
+		manager.write(42, bindTarget);
+		s1.subscription.unsubscribe();
+
+		const cacheItem = testSource.getCacheItems()[0];
+		cacheItem.cyclesWithoutListeners = METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD;
+
+		// hold the write-back open, then let it fail after a second write has landed
+		const syncedData: Metadata[] = [];
+		const originalSync = testSource.syncExternal.bind(testSource);
+		let failSync: () => void = () => {};
+		const warnSpy = spyOn(console, 'warn').mockImplementation(() => {});
+		spyOn(testSource, 'syncExternal')
+			.mockImplementationOnce(
+				() =>
+					new Promise<void>((_resolve, reject) => (failSync = (): void => reject(new Error('sync failed')))),
+			)
+			.mockImplementation(item => {
+				syncedData.push(structuredClone(item.data));
+				return originalSync(item);
+			});
+
+		const cyclePromise = manager.cycle();
+		manager.write(43, bindTarget);
+		failSync();
+		await cyclePromise;
+		warnSpy.mockRestore();
+
+		// the newer write has not been synced yet, so the item must not be dropped
+		expect(cacheItem.dirty).toBe(true);
+		expect(testSource.getCacheItems()).toContain(cacheItem);
+
+		await manager.cycle();
+
+		expect(syncedData.length).toBe(1);
+		expect(syncedData[0].var1).toBe(43);
+		expect(testSource.getCacheItems().length).toBe(0);
+	});
+
+	test('should not garbage collect an inactive cache item when a write lands after its write-back failed in the same cycle', async () => {
+		const bindTargetA = createBindTarget(testFilePath, ['var1']);
+		const bindTargetB = createBindTarget(otherFilePath, ['var1']);
+		const sA = subscribe(manager, bindTargetA);
+		const sB = subscribe(manager, bindTargetB);
+
+		manager.write(42, bindTargetA);
+		manager.write(42, bindTargetB);
+		sA.subscription.unsubscribe();
+		sB.subscription.unsubscribe();
+
+		const [itemA, itemB] = testSource.getCacheItems();
+		expect(itemA.storagePath).toBe(testFilePath);
+		expect(itemB.storagePath).toBe(otherFilePath);
+		itemA.cyclesWithoutListeners = METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD;
+		itemB.cyclesWithoutListeners = METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD;
+
+		// A's write-back fails at once, while B's is held open, so the cycle is still running after A has failed
+		const syncedA: Metadata[] = [];
+		const originalSync = testSource.syncExternal.bind(testSource);
+		let failedA = false;
+		let releaseB: (() => void) | undefined;
+		const warnSpy = spyOn(console, 'warn').mockImplementation(() => {});
+		spyOn(testSource, 'syncExternal').mockImplementation(item => {
+			if (item.storagePath === testFilePath) {
+				if (!failedA) {
+					failedA = true;
+					return Promise.reject(new Error('sync failed'));
+				}
+				syncedA.push(structuredClone(item.data));
+			} else if (releaseB === undefined) {
+				return new Promise<void>(resolve => (releaseB = resolve));
+			}
+			return originalSync(item);
+		});
+
+		const cyclePromise = manager.cycle();
+		// let A's failure settle, then write to A before the cycle ends
+		await new Promise(resolve => setTimeout(resolve, 0));
+		manager.write(43, bindTargetA);
+		releaseB?.();
+		await cyclePromise;
+		warnSpy.mockRestore();
+
+		// the newer write to A has not been synced yet, so A must not be dropped
+		expect(itemA.dirty).toBe(true);
+		expect(testSource.getCacheItems()).toContain(itemA);
+
+		await manager.cycle();
+
+		expect(syncedA.length).toBe(1);
+		expect(syncedA[0].var1).toBe(43);
+	});
+
+	test('should still garbage collect an inactive cache item whose write-back fails', async () => {
+		const bindTarget = createBindTarget(testFilePath, ['var1']);
+		const s1 = subscribe(manager, bindTarget);
+
+		manager.write(42, bindTarget);
+		s1.subscription.unsubscribe();
+
+		const cacheItem = testSource.getCacheItems()[0];
+		cacheItem.cyclesWithoutListeners = METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD;
+
+		const warnSpy = spyOn(console, 'warn').mockImplementation(() => {});
+		spyOn(testSource, 'syncExternal').mockImplementation(() => Promise.reject(new Error('sync failed')));
+
+		await manager.cycle();
+		warnSpy.mockRestore();
+
+		// a write-back that fails is not retried for ever on an inactive item; this is the behaviour before the fix
+		expect(testSource.getCacheItems().length).toBe(0);
+	});
+});
+
 describe('metadata overlap helpers', () => {
 	test('metadataPathHasUpdateOverlap should respect listenToChildren for parent listeners', () => {
 		const parent = parsePropPath(['foo', 'bar']);

@@ -87,10 +87,14 @@ export function bindTargetToString(a: BindTargetDeclaration | undefined): string
 export class MetadataManager {
 	sources: Map<string, MetadataSource>;
 	defaultSource: string;
+	// The number of writes to each cache item, so a cycle can tell whether a write landed while it synced the item.
+	// Keyed weakly, so a deleted cache item takes its count with it.
+	private readonly writeCounts: WeakMap<IMetadataCacheItem, number>;
 
 	constructor() {
 		this.sources = new Map<string, MetadataSource>();
 		this.defaultSource = 'CHANGE_THE_DEFAULT_SOURCE';
+		this.writeCounts = new WeakMap<IMetadataCacheItem, number>();
 	}
 
 	public registerSource(source: MetadataSource): void {
@@ -364,8 +368,22 @@ export class MetadataManager {
 		}
 	}
 
+	private getWriteCount(cacheItem: IMetadataCacheItem): number {
+		return this.writeCounts.get(cacheItem) ?? 0;
+	}
+
+	/**
+	 * Whether a cache item may be garbage collected as far as its unsynced writes go: it is clean, or its last sync
+	 * failed and no write landed since that sync started.
+	 */
+	private canDeleteDirtyState(cacheItem: IMetadataCacheItem, failedSync: Map<IMetadataCacheItem, number>): boolean {
+		return !cacheItem.dirty || failedSync.get(cacheItem) === this.getWriteCount(cacheItem);
+	}
+
 	private async cycleSource(source: MetadataSource): Promise<void> {
 		const markedForDelete: IMetadataCacheItem[] = [];
+		// the write count of each item whose sync failed, read when that sync started
+		const failedSync = new Map<IMetadataCacheItem, number>();
 
 		const results = await Promise.allSettled(
 			source.getCacheItems().map(async cacheItem => {
@@ -373,10 +391,16 @@ export class MetadataManager {
 
 				// if the cache is dirty, sync the changes to the external source
 				if (cacheItem.dirty) {
+					// A write can land while the sync is in progress, after the sync has read the older value.
+					// Only clear `dirty` if no write happened in the meantime, so the newer value is synced next cycle.
+					const writeCount = this.getWriteCount(cacheItem);
 					try {
 						await source.syncExternal(cacheItem);
-						cacheItem.dirty = false;
+						if (this.getWriteCount(cacheItem) === writeCount) {
+							cacheItem.dirty = false;
+						}
 					} catch (e) {
+						failedSync.set(cacheItem, writeCount);
 						console.warn(`failed to sync changes to external source for ${source.id}`, e);
 					}
 				}
@@ -390,7 +414,10 @@ export class MetadataManager {
 					cacheItem.cyclesWithoutListeners += 1;
 				}
 				// if the cache is inactive, check if it should be deleted
+				// a dirty cache is kept if a write landed after its last sync started, since that write is synced next cycle;
+				// a dirty cache whose sync failed with no newer write is deleted as before
 				if (
+					this.canDeleteDirtyState(cacheItem, failedSync) &&
 					cacheItem.cyclesWithoutListeners > METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD &&
 					source.shouldDelete(cacheItem)
 				) {
@@ -411,6 +438,7 @@ export class MetadataManager {
 		for (const cacheItem of markedForDelete) {
 			if (
 				cacheItem.subscriptions.length === 0 &&
+				this.canDeleteDirtyState(cacheItem, failedSync) &&
 				cacheItem.cyclesWithoutListeners > METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD &&
 				source.shouldDelete(cacheItem)
 			) {
@@ -439,6 +467,7 @@ export class MetadataManager {
 
 		const cacheItem = source.writeCache(structuredClone(value), bindTarget);
 		cacheItem.dirty = true;
+		this.writeCounts.set(cacheItem, this.getWriteCount(cacheItem) + 1);
 		cacheItem.externalWriteLock = METADATA_CACHE_EXTERNAL_WRITE_LOCK_DURATION;
 		this.notifyListeners(bindTarget, updateSourceUuid);
 	}
