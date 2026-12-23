@@ -10,4 +10,9 @@
 	}
 </script>
 
-<input type="time" bind:value={value} oninput={() => props.onValueChange($state.snapshot(value))} />
+<input
+	class="mb-input-control"
+	type="time"
+	bind:value={value}
+	oninput={() => props.onValueChange($state.snapshot(value))}
+/>

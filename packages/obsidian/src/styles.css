@@ -25,12 +25,139 @@ body {
 	white-space: normal;
 }
 
+.mb-input-status[hidden] {
+	display: none;
+}
+
+.mb-input-status {
+	margin-inline-start: var(--size-4-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.mb-choice-trigger,
+.mb-choice-item-actions {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+}
+
+.mb-choice-item-actions {
+	gap: var(--size-4-1);
+}
+
+.mb-choice-trigger > .mb-choice-clear,
+.mb-suggest-input > .clickable-icon {
+	flex: none;
+	inline-size: var(--input-height);
+	block-size: var(--input-height);
+	padding: 0;
+}
+
+.mb-choice-picker {
+	display: grid;
+	gap: var(--size-4-2);
+}
+
+.mb-choice-picker-results {
+	max-height: 45vh;
+}
+
+button.mb-choice-picker-action,
+.mb-choice-picker button.search-input-clear-button {
+	background: transparent;
+	box-shadow: none;
+}
+
+button.mb-choice-picker-action {
+	height: auto;
+	min-height: var(--input-height);
+	text-align: start;
+	width: 100%;
+}
+
+.mb-choice-picker-results .suggestion-item:hover,
+.mb-choice-picker-results .suggestion-item:focus-within {
+	background-color: var(--background-modifier-hover);
+}
+
+.mb-choice-picker-results input[type='checkbox'] {
+	margin: 0;
+	margin-inline-start: var(--size-4-2);
+}
+
+.mb-input-field-builder .setting-item-control {
+	min-width: 0;
+}
+
+.mb-input-field-builder .setting-item-control :is(input[type='text'], select) {
+	max-width: 100%;
+}
+
+.mb-input-builder-textarea {
+	width: 100%;
+	resize: vertical;
+}
+
+.mb-input-builder-advanced {
+	padding-block: var(--size-4-2);
+}
+
+.mb-input-builder-advanced > summary {
+	color: var(--text-muted);
+	cursor: var(--cursor);
+}
+
+.mb-input-builder-preview {
+	max-width: 100%;
+}
+
 .mb-input-inline {
 	display: inline;
 }
 
+.mb-input-inline.mb-input-plain {
+	color: inherit;
+	font: inherit;
+	padding: 0;
+}
+
 .mb-input-block {
 	display: block;
+}
+
+.mb-input-plain .mb-input-wrapper .mb-input-control:not(:hover, :focus-within) {
+	background-color: transparent;
+	border-color: transparent;
+	box-shadow: none;
+}
+
+.mb-input-plain .mb-input-wrapper .mb-input-control {
+	color: inherit;
+	font-family: inherit;
+	font-size: inherit;
+}
+
+.mb-input-inline.mb-input-plain input.mb-input-control:is([type='text'], [type='number']) {
+	field-sizing: content;
+	min-inline-size: 2ch;
+	max-inline-size: 100%;
+	padding-inline: var(--size-2-1);
+}
+
+.mb-input-inline.mb-input-plain select.mb-input-control {
+	field-sizing: content;
+}
+
+.mb-input-inline.mb-input-plain
+	:is(.dropdown.mb-input-control, .mb-input-textarea, .mb-suggest-text, .mb-date-picker-input) {
+	padding-inline-start: var(--size-2-1);
+}
+
+@supports not (field-sizing: content) {
+	.mb-input-inline.mb-input-plain input.mb-input-control:is([type='text'], [type='number']) {
+		inline-size: calc(var(--mb-plain-value-width) + 2 * var(--size-2-1) + 2 * var(--input-border-width));
+	}
 }
 
 /* View Wrappers */
@@ -175,8 +302,7 @@ div.mb-view-wrapper {
 	margin: var(--size-4-1) 0;
 	border-radius: var(--mb-border-radius);
 	white-space: pre-wrap;
-	font-size: 16px;
-	min-width: 200px;
+	font-size: var(--font-ui-medium);
 	color: var(--mb-input-type-select-text);
 
 	&.is-selected {
@@ -189,16 +315,13 @@ div.mb-view-wrapper {
 		}
 	}
 
-	&:hover {
+	&:hover,
+	&:focus-within {
 		color: var(--mb-input-type-select-text-hover);
 		background: var(--background-modifier-hover);
 	}
 
-	&:not(.mb-mod-multi) > input[type='checkbox'] {
-		border-radius: 50%;
-	}
-
-	& > input[type='checkbox'] {
+	& > input:is([type='checkbox'], [type='radio']) {
 		margin: 0;
 	}
 }
@@ -206,16 +329,26 @@ div.mb-view-wrapper {
 /* List Input */
 .mb-list-input {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
 	gap: var(--size-4-2);
 }
 
-.mb-list-input > input {
+.mb-list-input > :is(input, textarea) {
 	flex-grow: 1;
+	min-inline-size: 0;
 }
 
 .mb-list-input > textarea {
-	flex-grow: 1;
 	resize: vertical;
+}
+
+.mb-list-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+	margin-inline-start: auto;
 }
 
 .mb-list-empty {
@@ -231,17 +364,31 @@ div.mb-view-wrapper {
 
 .mb-list-item {
 	display: flex;
+	align-items: center;
 	padding: var(--size-4-1) var(--size-4-2);
 	border-radius: var(--mb-border-radius);
 	user-select: text;
 
-	& > span {
+	& > span:first-child {
 		flex-grow: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
 	}
 
 	&:hover {
 		background: var(--background-modifier-hover);
 	}
+}
+
+.mb-list-item > .mb-choice-item-actions {
+	flex: none;
+	margin-inline-start: auto;
+}
+
+.mb-choice-item-actions > button {
+	height: auto;
+	padding: var(--size-4-1);
 }
 
 /* Inline List */
@@ -273,30 +420,13 @@ div.mb-view-wrapper {
 				border 0.15s ease-in-out;
 		}
 	}
+}
 
-	& > .mb-inline-list-add {
-		border: var(--mb-border-width) solid var(--background-modifier-border);
-		border-radius: var(--mb-border-radius);
-		display: inline-flex;
-		align-items: center;
-		padding-inline: var(--size-4-2);
-		padding-block: var(--size-4-1);
-		font-size: var(--font-ui-small);
-
-		&:hover {
-			border-color: var(--background-modifier-border-hover);
-			background-color: var(--background-modifier-hover);
-			transition:
-				box-shadow 0.15s ease-in-out,
-				border 0.15s ease-in-out;
-		}
-
-		&:focus,
-		&:focus-visible {
-			box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
-			color: var(--text-normal);
-		}
-	}
+.mb-inline-list-edit.clickable-icon {
+	display: inline-flex;
+	vertical-align: bottom;
+	margin-inline-start: var(--size-4-1);
+	block-size: var(--input-height);
 }
 
 /* Suggester Input */
@@ -304,12 +434,11 @@ div.mb-view-wrapper {
 	background: var(--background-modifier-form-field);
 	border-radius: var(--mb-border-radius);
 	border: var(--mb-border-width) solid var(--background-modifier-border);
-	padding: var(--size-4-1) var(--size-4-2);
 	position: relative;
 	color: var(--text-normal);
 	display: inline-flex;
 	align-items: center;
-	gap: var(--size-4-1);
+	max-inline-size: 100%;
 	user-select: text;
 
 	&:hover {
@@ -320,13 +449,10 @@ div.mb-view-wrapper {
 	}
 }
 
-.mb-suggest-input > button {
-	padding: 0;
-	height: 20px;
-}
-
 .mb-suggest-text {
-	display: inline-block;
+	min-inline-size: 0;
+	padding-inline: var(--size-4-2) var(--size-2-1);
+	overflow-wrap: anywhere;
 }
 
 /* Progress Bar Input */

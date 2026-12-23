@@ -20,6 +20,8 @@
 </script>
 
 <input
+	class="mb-input-control"
+	style:--mb-plain-value-width={`${(value || props.placeholder).length}ch`}
 	type="text"
 	tabindex="0"
 	placeholder={props.placeholder}

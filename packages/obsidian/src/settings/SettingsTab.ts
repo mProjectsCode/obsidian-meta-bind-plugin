@@ -64,6 +64,11 @@ export class MetaBindSettingTab extends PluginSettingTab {
 				control: { type: 'toggle', key: 'enableJs' },
 			},
 			{
+				name: 'Prefer plain input fields',
+				desc: 'Use plain styling for supported input fields unless the field specifies an appearance.',
+				control: { type: 'toggle', key: 'preferPlainInputFields' },
+			},
+			{
 				name: 'View fields display null as empty',
 				desc: 'Display nothing instead of null, if the frontmatter value is empty, in text view fields.',
 				control: { type: 'toggle', key: 'viewFieldDisplayNullAsEmpty' },

@@ -290,7 +290,7 @@ export abstract class API<Components extends MB_Comps> {
 			);
 		}
 
-		return new InputFieldMountable(this.mb, uuid, filePath, options.renderChildType, declaration);
+		return new InputFieldMountable(this.mb, uuid, filePath, options.renderChildType, declaration, options.scope);
 	}
 
 	/**

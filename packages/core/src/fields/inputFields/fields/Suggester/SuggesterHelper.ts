@@ -1,10 +1,9 @@
 import type { ImageListSuggesterIPF } from 'meta-bind-core/src/fields/inputFields/fields/ImageListSuggester/ImageListSuggesterIPF';
 import type { ImageSuggesterIPF } from 'meta-bind-core/src/fields/inputFields/fields/ImageSuggester/ImageSuggesterIPF';
-import type { InlineListSuggesterIPF } from 'meta-bind-core/src/fields/inputFields/fields/InlineListSuggester/InlineListSuggesterIPF';
 import type { ListSuggesterIPF } from 'meta-bind-core/src/fields/inputFields/fields/ListSuggester/ListSuggesterIPF';
 import type { SuggesterIPF } from 'meta-bind-core/src/fields/inputFields/fields/Suggester/SuggesterIPF';
 
-export type SuggesterLikeIFP = SuggesterIPF | ListSuggesterIPF | InlineListSuggesterIPF;
+export type SuggesterLikeIFP = SuggesterIPF | ListSuggesterIPF;
 
 export type ImageSuggesterLikeIPF = ImageSuggesterIPF | ImageListSuggesterIPF;
 

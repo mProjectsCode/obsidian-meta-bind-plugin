@@ -1,5 +1,7 @@
 import type { MetaBind } from 'meta-bind-core/src';
 import type { UseLinksInputFieldArgumentValue } from 'meta-bind-core/src/config/FieldConfigs';
+import type { BindTargetScope } from 'meta-bind-core/src/metadata/BindTargetScope';
+import type { BindTargetDeclaration } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
 import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
 
 export interface OptionSourceOption {
@@ -24,7 +26,13 @@ export interface OptionSourceCandidate {
 	path?: string;
 }
 
-export interface OptionSourceContext {
+export interface OptionSourceLocation {
+	filePath?: string;
+	scope?: BindTargetScope;
+	onDependency?: (target: BindTargetDeclaration) => void;
+}
+
+export interface OptionSourceContext extends OptionSourceLocation {
 	mb: MetaBind;
 	useLinks?: UseLinksInputFieldArgumentValue;
 }

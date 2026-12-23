@@ -29,25 +29,32 @@ export class SuggesterIPF extends AbstractInputField<MBLiteral, MBLiteral> {
 	protected getMountArgs(): Record<string, unknown> {
 		return {
 			showSuggester: () => this.openModal(),
-			showTextPrompt: () => this.openTextModal(),
-			allowOther: this.mountable.getArgument(InputFieldArgumentType.ALLOW_OTHER)?.value === true,
 		};
 	}
 
 	openModal(): void {
-		this.mountable.mb.internal.openSuggesterModal(this, selected => this.setInternalValue(selected.value));
-	}
+		const allowOther = this.mountable.getArgument(InputFieldArgumentType.ALLOW_OTHER)?.value === true;
+		const onSelect = (value: MBLiteral): void => {
+			if (this.isMounted()) {
+				this.setValue(value);
+			}
+		};
 
-	openTextModal(): void {
-		this.mountable.mb.internal.openTextPromptModal({
-			title: 'Meta Bind Suggester',
-			subTitle: 'Set the suggester value.',
-			value: '',
-			multiline: false,
-			onSubmit: (newValue: MBLiteral) => {
-				this.setInternalValue(newValue);
-			},
-			onCancel: () => {},
-		});
+		if (allowOther) {
+			this.mb.internal.openChoicePicker({
+				options: this.mb.internal.getSuggesterOptions(this).map(option => ({
+					value: option.value,
+					name: option.displayValue,
+					description: option.displayDescription,
+				})),
+				allowOther,
+				multiple: false,
+				value: this.getValue(),
+				canClear: true,
+				onSelect,
+			});
+		} else {
+			this.mb.internal.openSuggesterModal(this, selected => onSelect(selected.value));
+		}
 	}
 }

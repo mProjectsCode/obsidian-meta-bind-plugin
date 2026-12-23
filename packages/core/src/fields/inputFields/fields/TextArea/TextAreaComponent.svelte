@@ -14,7 +14,7 @@
 </script>
 
 <textarea
-	class="mb-input-textarea"
+	class="mb-input-textarea mb-input-control"
 	tabindex="0"
 	placeholder={props.placeholder}
 	bind:value={value}

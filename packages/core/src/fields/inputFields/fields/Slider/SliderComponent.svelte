@@ -10,6 +10,14 @@
 
 	let value = $state(props.value);
 
+	const fillRatio = $derived.by(() => {
+		const range = props.maxValue - props.minValue;
+		if (range <= 0) {
+			return 0;
+		}
+		return Math.min(1, Math.max(0, (value - props.minValue) / range));
+	});
+
 	export function setValue(v: number): void {
 		value = v;
 	}
@@ -22,6 +30,7 @@
 	class="mb-slider-input slider"
 	type="range"
 	tabindex="0"
+	style:--slider-fill-ratio={fillRatio}
 	aria-label={value.toString()}
 	min={props.minValue}
 	max={props.maxValue}

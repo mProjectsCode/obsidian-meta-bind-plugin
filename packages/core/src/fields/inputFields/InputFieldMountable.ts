@@ -1,9 +1,14 @@
 import type { MetaBind } from 'meta-bind-core/src';
 import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
-import { InputFieldArgumentType, InputFieldType } from 'meta-bind-core/src/config/FieldConfigs';
+import {
+	InputFieldArgumentConfigs,
+	InputFieldArgumentType,
+	InputFieldType,
+} from 'meta-bind-core/src/config/FieldConfigs';
 import type { InputFieldArgumentMapType } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/InputFieldArgumentFactory';
 import { FieldMountable } from 'meta-bind-core/src/fields/FieldMountable';
 import type { InputField } from 'meta-bind-core/src/fields/inputFields/InputFieldFactory';
+import type { BindTargetScope } from 'meta-bind-core/src/metadata/BindTargetScope';
 import type { BindTargetDeclaration } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
 import type { InputFieldDeclaration } from 'meta-bind-core/src/parsers/inputFieldParser/InputFieldDeclaration';
 import { DocsUtils } from 'meta-bind-core/src/utils/DocsUtils';
@@ -24,6 +29,7 @@ export class InputFieldMountable extends FieldMountable {
 		filePath: string,
 		renderChildType: RenderChildType,
 		declaration: InputFieldDeclaration,
+		readonly scope?: BindTargetScope,
 	) {
 		super(mb, uuid, filePath);
 
@@ -58,6 +64,18 @@ export class InputFieldMountable extends FieldMountable {
 
 	public getBindTarget(): BindTargetDeclaration | undefined {
 		return this.declaration.bindTarget;
+	}
+
+	public updateAppearance(preferPlain: boolean): void {
+		if (
+			!this.inputField ||
+			!InputFieldArgumentConfigs.appearance.allowedFieldTypes.includes(this.declaration.inputFieldType)
+		) {
+			return;
+		}
+		const appearance = this.getArgument(InputFieldArgumentType.APPEARANCE)?.value;
+		const plain = appearance === undefined ? preferPlain === true : appearance === 'plain';
+		this.getTargetEl()?.classList.toggle('mb-input-plain', plain);
 	}
 
 	private shouldAddCardContainer(): boolean {
@@ -166,6 +184,7 @@ export class InputFieldMountable extends FieldMountable {
 			this.mb.domHelpers.addClass(targetEl, 'mb-input-inline');
 		}
 
+		this.updateAppearance(this.mb.getSettings().preferPlainInputFields);
 		this.addShowcase(containerEl);
 	}
 
@@ -176,6 +195,7 @@ export class InputFieldMountable extends FieldMountable {
 		super.onUnmount(targetEl);
 
 		this.inputField?.unmount();
+		targetEl.classList.remove('mb-input', 'mb-input-plain', 'mb-input-inline', 'mb-input-block');
 
 		this.mb.domHelpers.showUnloadedMessage(targetEl, 'input field');
 	}

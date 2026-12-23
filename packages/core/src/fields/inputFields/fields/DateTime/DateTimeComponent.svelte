@@ -10,4 +10,9 @@
 	}
 </script>
 
-<input type="datetime-local" bind:value={value} oninput={() => props.onValueChange($state.snapshot(value))} />
+<input
+	class="mb-input-control"
+	type="datetime-local"
+	bind:value={value}
+	oninput={() => props.onValueChange($state.snapshot(value))}
+/>

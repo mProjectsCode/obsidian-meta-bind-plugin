@@ -65,6 +65,7 @@ export enum InputFieldArgumentType {
 	LIMIT = 'limit',
 	MULTI_LINE = 'multiLine',
 	ALLOW_OTHER = 'allowOther',
+	APPEARANCE = 'appearance',
 
 	INVALID = 'invalid',
 }
@@ -76,6 +77,7 @@ export interface InputFieldConfig {
 	type: InputFieldType;
 	allowInBlock: boolean;
 	allowInline: boolean;
+	listValue?: boolean;
 }
 
 /**
@@ -109,6 +111,7 @@ export const InputFieldConfigs: Record<InputFieldType, InputFieldConfig> = {
 	},
 	[InputFieldType.MULTI_SELECT]: {
 		type: InputFieldType.MULTI_SELECT,
+		listValue: true,
 		allowInBlock: true,
 		allowInline: false,
 	},
@@ -159,26 +162,31 @@ export const InputFieldConfigs: Record<InputFieldType, InputFieldConfig> = {
 	},
 	[InputFieldType.LIST]: {
 		type: InputFieldType.LIST,
+		listValue: true,
 		allowInBlock: true,
 		allowInline: false,
 	},
 	[InputFieldType.LIST_SUGGESTER]: {
 		type: InputFieldType.LIST_SUGGESTER,
+		listValue: true,
 		allowInBlock: true,
 		allowInline: false,
 	},
 	[InputFieldType.INLINE_LIST_SUGGESTER]: {
 		type: InputFieldType.INLINE_LIST_SUGGESTER,
+		listValue: true,
 		allowInBlock: true,
 		allowInline: true,
 	},
 	[InputFieldType.INLINE_LIST]: {
 		type: InputFieldType.INLINE_LIST,
+		listValue: true,
 		allowInBlock: true,
 		allowInline: true,
 	},
 	[InputFieldType.IMAGE_LIST_SUGGESTER]: {
 		type: InputFieldType.IMAGE_LIST_SUGGESTER,
+		listValue: true,
 		allowInBlock: true,
 		allowInline: false,
 	},
@@ -527,6 +535,22 @@ export const InputFieldArgumentConfigs: Record<InputFieldArgumentType, InputFiel
 				},
 			],
 		],
+		allowMultiple: false,
+	},
+	[InputFieldArgumentType.APPEARANCE]: {
+		type: InputFieldArgumentType.APPEARANCE,
+		allowedFieldTypes: [
+			InputFieldType.TEXT,
+			InputFieldType.TEXT_AREA,
+			InputFieldType.NUMBER,
+			InputFieldType.INLINE_SELECT,
+			InputFieldType.SUGGESTER,
+			InputFieldType.DATE,
+			InputFieldType.DATE_PICKER,
+			InputFieldType.TIME,
+			InputFieldType.DATE_TIME,
+		],
+		values: [[{ name: 'appearance', allowed: ['default', 'plain'], description: 'the appearance of the field' }]],
 		allowMultiple: false,
 	},
 	[InputFieldArgumentType.INVALID]: {

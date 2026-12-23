@@ -24,7 +24,7 @@
 <button
 	class="mb-button-inner {classes}"
 	class:mod-cta={variant === ButtonStyleType.PRIMARY}
-	class:mod-warning={variant === ButtonStyleType.DESTRUCTIVE}
+	class:mod-destructive={variant === ButtonStyleType.DESTRUCTIVE}
 	class:mod-plain={variant === ButtonStyleType.PLAIN}
 	class:disabled={disabled}
 	aria-label={tooltip}

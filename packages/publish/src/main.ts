@@ -7,7 +7,6 @@ import { MetadataManager } from 'meta-bind-core/src/metadata/MetadataManager';
 import { MountableManager } from 'meta-bind-core/src/MountableManager';
 import { BindTargetStorageType } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
 import type { MetaBindPluginSettings } from 'meta-bind-core/src/Settings';
-import { setFirstWeekday } from 'meta-bind-core/src/utils/DatePickerUtils';
 import { PublishAPI } from 'meta-bind-publish/src/PublishAPI';
 import { PublishFileAPI } from 'meta-bind-publish/src/PublishFileAPI';
 import { PublishInternalAPI } from 'meta-bind-publish/src/PublishInternalAPI';
@@ -191,12 +190,6 @@ export class PublishMetaBind extends MetaBind<PublishComponents> {
 
 	unload(): void {
 		this.onUnload();
-	}
-
-	updateInternalSettings(): void {
-		setFirstWeekday(this.settings.firstWeekday);
-
-		this.loadTemplates();
 	}
 
 	loadTemplates(): void {

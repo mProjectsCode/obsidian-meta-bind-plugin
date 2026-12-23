@@ -1,25 +1,23 @@
 <script lang="ts">
-	import { ButtonStyleType } from 'meta-bind-core/src/config/ButtonConfig';
+	import ClearSelectionButton from 'meta-bind-core/src/fields/inputFields/fields/Select/ClearSelectionButton.svelte';
 	import type { InputFieldSvelteProps } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 	import { MDLinkParser } from 'meta-bind-core/src/parsers/MarkdownLinkParser';
-	import Button from 'meta-bind-core/src/utils/components/Button.svelte';
 	import Icon from 'meta-bind-core/src/utils/components/Icon.svelte';
 	import LinkComponent from 'meta-bind-core/src/utils/components/LinkComponent.svelte';
 	import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
 
 	const props: InputFieldSvelteProps<MBLiteral> & {
 		showSuggester: () => void;
-		showTextPrompt: () => void;
-		allowOther: boolean;
 	} = $props();
 
 	let value = $state(props.value);
+	const pickerLabel = 'Select an option';
 
 	export function setValue(v: MBLiteral): void {
 		value = v;
 	}
 
-	let str = $derived(value?.toString() ?? 'null');
+	let str = $derived(value?.toString() ?? 'Unset');
 	let mdLink = $derived.by(() => {
 		if (MDLinkParser.isLink(str)) {
 			try {
@@ -33,7 +31,7 @@
 	});
 </script>
 
-<div class="mb-suggest-input">
+<div class="mb-suggest-input mb-input-control">
 	<div class="mb-suggest-text">
 		{#if mdLink !== undefined}
 			<LinkComponent mdLink={mdLink}></LinkComponent>
@@ -41,12 +39,17 @@
 			<span>{str}</span>
 		{/if}
 	</div>
-	<Button variant={ButtonStyleType.PLAIN} onclick={props.showSuggester}>
+	<button
+		type="button"
+		class="clickable-icon"
+		aria-label={pickerLabel}
+		title={pickerLabel}
+		aria-haspopup="dialog"
+		onclick={props.showSuggester}
+	>
 		<Icon mb={props.mb} iconName="list" />
-	</Button>
-	{#if props.allowOther}
-		<Button variant={ButtonStyleType.PLAIN} onclick={props.showTextPrompt}>
-			<Icon mb={props.mb} iconName="pencil" />
-		</Button>
+	</button>
+	{#if value !== null}
+		<ClearSelectionButton mb={props.mb} onclick={() => props.onValueChange(null)} />
 	{/if}
 </div>

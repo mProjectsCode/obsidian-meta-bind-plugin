@@ -19,13 +19,20 @@
 	}
 
 	function datePickerKey(event: KeyboardEvent): void {
-		if (event.key === ' ') {
+		if (event.key === ' ' || event.key === 'Enter') {
+			event.preventDefault();
 			props.showDatePicker();
 		}
 	}
 </script>
 
-<div class="mb-date-picker-input" onclick={datePicker} onkeydown={datePickerKey} role="button" tabindex="0">
+<div
+	class="mb-date-picker-input mb-input-control"
+	onclick={datePicker}
+	onkeydown={datePickerKey}
+	role="button"
+	tabindex="0"
+>
 	<span class="mb-date-picker-text">{value ? value.format(props.dateFormat) : 'none'}</span>
 	<Icon mb={props.mb} iconName="calendar" />
 </div>

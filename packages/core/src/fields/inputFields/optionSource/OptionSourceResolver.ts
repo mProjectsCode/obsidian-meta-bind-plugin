@@ -8,12 +8,15 @@ import { TagOptionSourceFilterHandler } from 'meta-bind-core/src/fields/inputFie
 import { parseOptionSourceQuery } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceParser';
 import type {
 	OptionSourceFilterHandler,
+	OptionSourceContext,
 	OptionSourceHandler,
+	OptionSourceLocation,
 	OptionSourceOption,
 } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceTypes';
 import { deduplicateOptions } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceUtils';
 import { FileOptionSourceHandler } from 'meta-bind-core/src/fields/inputFields/optionSource/sourceHandlers/FileOptionSourceHandler';
 import { FolderOptionSourceHandler } from 'meta-bind-core/src/fields/inputFields/optionSource/sourceHandlers/FolderOptionSourceHandler';
+import { resolvePropertyOptions } from 'meta-bind-core/src/fields/inputFields/optionSource/sourceHandlers/PropertyOptionSourceHandler';
 import { TagOptionSourceHandler } from 'meta-bind-core/src/fields/inputFields/optionSource/sourceHandlers/TagOptionSourceHandler';
 import { ErrorLevel, MetaBindArgumentError } from 'meta-bind-core/src/utils/errors/MetaBindErrors';
 import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
@@ -40,12 +43,13 @@ export class OptionSourceResolver {
 		mb: MetaBind,
 		optionSourceArgs: OptionSourceInputFieldArgument[],
 		useLinks?: UseLinksInputFieldArgumentValue,
+		location?: OptionSourceLocation,
 	): OptionSourceOption[] {
 		const options: OptionSourceOption[] = [];
 
 		for (const arg of optionSourceArgs) {
 			try {
-				options.push(...this.resolveQuery(mb, arg.value, useLinks));
+				options.push(...this.resolveQuery(arg.value, { mb, useLinks, ...location }));
 			} catch (e) {
 				const error = e instanceof MetaBindArgumentError ? e : this.createError(arg.value, e);
 				mb.internal.showNotice(`meta-bind | ${error.message}`);
@@ -60,8 +64,9 @@ export class OptionSourceResolver {
 		mb: MetaBind,
 		optionSourceArgs: OptionSourceInputFieldArgument[],
 		useLinks: UseLinksInputFieldArgumentValue,
+		location?: OptionSourceLocation,
 	): SuggesterOption<MBLiteral>[] {
-		return this.resolve(mb, optionSourceArgs, useLinks).map(
+		return this.resolve(mb, optionSourceArgs, useLinks, location).map(
 			option => new SuggesterOption(option.value, option.name, option.description),
 		);
 	}
@@ -69,18 +74,18 @@ export class OptionSourceResolver {
 	resolveToImageSuggesterOptions(
 		mb: MetaBind,
 		optionSourceArgs: OptionSourceInputFieldArgument[],
+		location?: OptionSourceLocation,
 	): SuggesterOption<string>[] {
-		return this.resolve(mb, optionSourceArgs).map(
+		return this.resolve(mb, optionSourceArgs, undefined, location).map(
 			option => new SuggesterOption(stringifyLiteral(option.value), option.name, option.description),
 		);
 	}
 
-	private resolveQuery(
-		mb: MetaBind,
-		queryString: string,
-		useLinks: UseLinksInputFieldArgumentValue | undefined,
-	): OptionSourceOption[] {
+	private resolveQuery(queryString: string, context: OptionSourceContext): OptionSourceOption[] {
 		const query = parseOptionSourceQuery(queryString);
+		if (query.sourceType === 'property') {
+			return resolvePropertyOptions(query.filters, context);
+		}
 		const sourceHandler = this.sourceHandlers[query.sourceType];
 		if (sourceHandler === undefined) {
 			throw new MetaBindArgumentError({
@@ -90,7 +95,6 @@ export class OptionSourceResolver {
 			});
 		}
 
-		const context = { mb, useLinks };
 		let candidates = sourceHandler.createCandidates(context);
 
 		for (const filter of query.filters) {

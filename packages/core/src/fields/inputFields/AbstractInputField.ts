@@ -1,5 +1,6 @@
 import type { MetaBind } from 'meta-bind-core/src';
 import { InputFieldArgumentType } from 'meta-bind-core/src/config/FieldConfigs';
+import { getBindingIssue } from 'meta-bind-core/src/fields/inputFields/InputFieldBinding';
 import type { InputFieldMountable } from 'meta-bind-core/src/fields/inputFields/InputFieldMountable';
 import type { InputFieldSvelteComponent } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 import { InputFieldSvelteWrapper } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
@@ -20,6 +21,8 @@ export abstract class AbstractInputField<
 
 	private metadataSubscription?: MetadataSubscription;
 	private mountTarget?: HTMLElement;
+	private status?: HTMLElement;
+	private storedValue: unknown;
 
 	constructor(mountable: InputFieldMountable) {
 		super();
@@ -87,8 +90,17 @@ export abstract class AbstractInputField<
 	 * @param value
 	 */
 	public setValue(value: MetadataValueType): void {
+		const current = this.metadataSubscription
+			? this.mb.metadataManager.readShortLived(this.metadataSubscription.bindTarget)
+			: this.storedValue;
+		if (getBindingIssue(this.mountable.declaration.inputFieldType, current)) {
+			this.receiveValue(structuredClone(current));
+			return;
+		}
+
+		this.metadataSubscription?.write(value);
+		this.storedValue = value;
 		this.inputSignal?.setDirect(value);
-		this.notifySubscription(value);
 	}
 
 	/**
@@ -100,8 +112,32 @@ export abstract class AbstractInputField<
 		this.setValue(this.mapValue(value));
 	}
 
-	private notifySubscription(value: MetadataValueType): void {
-		this.metadataSubscription?.write(value);
+	protected getValueNotice(): string {
+		return '';
+	}
+
+	public getStoredValue(): unknown {
+		return this.storedValue;
+	}
+
+	public receiveValue(value: unknown): void {
+		this.storedValue = value;
+		this.inputSignal?.set(value);
+	}
+
+	protected updatePresentation(): void {
+		this.updateDataAttributes(this.getInternalValue());
+		const issue = getBindingIssue(this.mountable.declaration.inputFieldType, this.storedValue);
+		if (this.mountTarget) {
+			this.mountTarget.inert = !!issue;
+		}
+		if (this.status) {
+			const notice = issue ?? this.getValueNotice();
+			if (this.status.textContent !== notice) {
+				this.status.textContent = notice;
+			}
+			this.status.hidden = !notice;
+		}
 	}
 
 	public getDefaultValue(): MetadataValueType {
@@ -135,14 +171,15 @@ export abstract class AbstractInputField<
 
 	protected onMount(targetEl: HTMLElement): void {
 		this.mountTarget = targetEl;
+		this.status = targetEl.ownerDocument.createElement('span');
+		this.status.className = 'mb-input-status';
+		targetEl.after(this.status);
+		this.status.setAttribute('role', 'status');
 
 		this.svelteWrapper = new InputFieldSvelteWrapper<ComponentValueType, SvelteExports>(
 			this.mb,
 			this.getSvelteComponent(),
-			value => {
-				this.updateDataAttributes(value);
-				this.notifySubscription(this.mapValue(value));
-			},
+			value => this.setInternalValue(value),
 		);
 
 		this.inputSignal = new MappedSignal<unknown, MetadataValueType>(
@@ -162,34 +199,39 @@ export abstract class AbstractInputField<
 			callback: value => this.svelteWrapper?.setValue(this.reverseMapValue(value)),
 		});
 
-		// listener to update data attributes on the target element
 		this.inputSignal.registerListener({
-			callback: value => {
-				this.updateDataAttributes(this.reverseMapValue(value));
-			},
+			callback: () => this.updatePresentation(),
 		});
-		this.updateDataAttributes(this.getInternalValue());
 
 		const bindTarget = this.mountable.getBindTarget();
 
 		if (bindTarget) {
 			this.metadataSubscription = this.mountable.mb.metadataManager.subscribe(
 				this.mountable.getUuid(),
-				this.inputSignal,
+				{ set: value => this.receiveValue(value) },
 				bindTarget,
 				() => this.mountable.unmount(),
 			);
 		}
 
 		this.svelteWrapper.mount(targetEl, this.reverseMapValue(this.getValue()), this.getMountArgs());
+		this.updatePresentation();
 	}
 
 	protected onUnmount(): void {
+		if (this.mountTarget) {
+			this.mountTarget.inert = false;
+		}
 		this.mountTarget = undefined;
+		this.status?.remove();
+		this.status = undefined;
+		this.storedValue = undefined;
 
 		this.inputSignal?.unregisterAllListeners();
 		this.metadataSubscription?.unsubscribe();
-
 		this.svelteWrapper?.unmount();
+		this.inputSignal = undefined;
+		this.metadataSubscription = undefined;
+		this.svelteWrapper = undefined;
 	}
 }

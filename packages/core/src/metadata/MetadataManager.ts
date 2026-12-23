@@ -85,6 +85,7 @@ export function bindTargetToString(a: BindTargetDeclaration | undefined): string
 }
 
 export class MetadataManager {
+	private readonly pendingPaths = new Map<string, Set<() => void>>();
 	sources: Map<string, MetadataSource>;
 	defaultSource: string;
 
@@ -441,6 +442,7 @@ export class MetadataManager {
 		cacheItem.dirty = true;
 		cacheItem.externalWriteLock = METADATA_CACHE_EXTERNAL_WRITE_LOCK_DURATION;
 		this.notifyListeners(bindTarget, updateSourceUuid);
+		this.notifyPathAvailable(bindTarget.storagePath);
 	}
 
 	/**
@@ -554,6 +556,29 @@ export class MetadataManager {
 		}
 	}
 
+	/** Wait for the next metadata update at a deleted path without keeping its cache alive. */
+	public whenPathAvailable(path: string, callback: () => void): () => void {
+		const callbacks = this.pendingPaths.get(path) ?? new Set<() => void>();
+		this.pendingPaths.set(path, callbacks);
+		callbacks.add(callback);
+		return () => {
+			callbacks.delete(callback);
+			if (!callbacks.size && this.pendingPaths.get(path) === callbacks) {
+				this.pendingPaths.delete(path);
+			}
+		};
+	}
+
+	private notifyPathAvailable(path: string): void {
+		const callbacks = this.pendingPaths.get(path);
+		if (callbacks) {
+			this.pendingPaths.delete(path);
+			for (const callback of callbacks) {
+				callback();
+			}
+		}
+	}
+
 	/**
 	 * Instantly deletes all caches in all sources for a given storage path.
 	 *
@@ -595,6 +620,8 @@ export class MetadataManager {
 	 * @param value
 	 */
 	public onExternalUpdate(source: MetadataSource, storagePath: string, value: Metadata): void {
+		// A restored note has no cache until its listeners subscribe again.
+		this.notifyPathAvailable(storagePath);
 		const cacheItem = source.getCacheItemForStoragePath(storagePath);
 		if (cacheItem === undefined || this.isCacheExternalWriteLocked(cacheItem)) {
 			return;
@@ -642,9 +669,10 @@ export class MetadataManager {
 	 * This should be called when a storage path is renamed. E.g. when a note is renamed.
 	 *
 	 * @param oldStoragePath
-	 * @param _newStoragePath
+	 * @param newStoragePath
 	 */
-	public onStoragePathRenamed(oldStoragePath: string, _newStoragePath: string): void {
+	public onStoragePathRenamed(oldStoragePath: string, newStoragePath: string): void {
 		this.deleteCachesForStoragePath(oldStoragePath);
+		this.notifyPathAvailable(newStoragePath);
 	}
 }

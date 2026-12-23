@@ -1,52 +1,54 @@
 <script lang="ts">
-	import type { OptionInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/OptionInputFieldArgument';
 	import type { InputFieldSvelteProps } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
+	import type { OptionSourceOption } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceTypes';
+	import Button from 'meta-bind-core/src/utils/components/Button.svelte';
 	import LiteralRenderComponent from 'meta-bind-core/src/utils/components/LiteralRenderComponent.svelte';
 	import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
 	import { stringifyLiteral } from 'meta-bind-core/src/utils/Literal';
+	import { getUUID } from 'meta-bind-core/src/utils/Utils';
 
 	const props: InputFieldSvelteProps<MBLiteral> & {
-		options: OptionInputFieldArgument[];
+		options: OptionSourceOption[];
 	} = $props();
 
 	let value = $state(props.value);
+	let options = $state.raw(props.options);
+	const groupName = getUUID();
+
+	export function setOptions(newOptions: OptionSourceOption[]): void {
+		options = newOptions;
+	}
 
 	export function setValue(v: MBLiteral): void {
 		value = v;
 	}
 
 	function selectOption(option: MBLiteral): void {
-		if (value === option) {
-			value = null;
-		} else {
-			value = option;
-		}
-		props.onValueChange($state.snapshot(value));
+		props.onValueChange(option);
 	}
 
-	function selectOptionOnKey(event: KeyboardEvent, option: MBLiteral): void {
-		if (event.key === ' ') {
-			selectOption(option);
-		}
+	function clear(): void {
+		props.onValueChange(null);
 	}
 </script>
 
-{#each props.options as option, loopIndex (loopIndex)}
-	<div
-		class="mb-select-input-element"
-		class:is-selected={option.value === value}
-		role="button"
-		tabindex="0"
-		onclick={e => {
-			if (e.target instanceof HTMLInputElement) {
-				return;
-			}
-			selectOption(option.value);
-		}}
-		onkeypress={event => selectOptionOnKey(event, option.value)}
-		data-value={stringifyLiteral(option.value)}
-	>
-		<input type="checkbox" checked={option.value === value} oninput={() => selectOption(option.value)} />
-		<LiteralRenderComponent value={option.name}></LiteralRenderComponent>
-	</div>
-{/each}
+<div role="radiogroup" aria-label="Select an option">
+	{#each options as option (option.value)}
+		<label
+			class="mb-select-input-element"
+			class:is-selected={option.value === value}
+			data-value={stringifyLiteral(option.value)}
+		>
+			<input
+				type="radio"
+				name={groupName}
+				checked={option.value === value}
+				onchange={() => selectOption(option.value)}
+			/>
+			<LiteralRenderComponent value={option.name}></LiteralRenderComponent>
+		</label>
+	{/each}
+</div>
+{#if value !== null}
+	<Button onclick={clear}>Clear selection</Button>
+{/if}

@@ -1,6 +1,8 @@
 import type { LifecycleHook } from 'meta-bind-core/src/api/API';
 import type { MetaBindDate } from 'meta-bind-core/src/api/MetaBindDate';
 import DatePickerInput from 'meta-bind-core/src/fields/inputFields/fields/DatePicker/DatePicker.svelte';
+import type { ListEditorOptions } from 'meta-bind-core/src/fields/inputFields/fields/List/ListControlOptions';
+import ListEditor from 'meta-bind-core/src/fields/inputFields/fields/List/ListEditor.svelte';
 import type {
 	ImageSuggesterLikeIPF,
 	SuggesterLikeIFP,
@@ -10,7 +12,12 @@ import type { IModal } from 'meta-bind-core/src/modals/IModal';
 import type { ModalContent } from 'meta-bind-core/src/modals/ModalContent';
 import type { ButtonBuilderModalOptions } from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ButtonBuilderModal';
 import { ButtonBuilderModal } from 'meta-bind-core/src/modals/modalContents/buttonBuilder/ButtonBuilderModal';
+import ChoicePickerModalComponent from 'meta-bind-core/src/modals/modalContents/ChoicePickerModalComponent.svelte';
+import type { ChoicePickerOptions } from 'meta-bind-core/src/modals/modalContents/ChoicePickerOptions';
+import ConfirmModalComponent from 'meta-bind-core/src/modals/modalContents/ConfirmModalComponent.svelte';
 import ImageSuggesterModalComponent from 'meta-bind-core/src/modals/modalContents/ImageSuggesterModalComponent.svelte';
+import type { InputFieldBuilderOptions } from 'meta-bind-core/src/modals/modalContents/inputFieldBuilder/InputFieldBuilder';
+import InputFieldBuilderComponent from 'meta-bind-core/src/modals/modalContents/inputFieldBuilder/InputFieldBuilderComponent.svelte';
 import { SvelteModalContent } from 'meta-bind-core/src/modals/modalContents/SvelteModalContent';
 import TextPromptModalContent from 'meta-bind-core/src/modals/modalContents/TextPromptModalContent.svelte';
 import type { SelectModalContent } from 'meta-bind-core/src/modals/SelectModalContent';
@@ -53,6 +60,12 @@ export interface TextPromptModalOptions extends ModalOptions {
 	multiline: boolean;
 	onSubmit: (value: string) => void;
 	onCancel: () => void;
+}
+
+export interface ConfirmModalOptions extends ModalOptions {
+	message: string;
+	confirmText: string;
+	onConfirm: () => void;
 }
 
 export const IMAGE_FILE_EXTENSIONS = [
@@ -271,11 +284,67 @@ export abstract class InternalAPI<Components extends MB_Comps> {
 		this.createModal(new ButtonBuilderModal(this.mb, options), { title: 'Meta Bind Button Builder' }).open();
 	}
 
+	openInputFieldBuilderModal(options: InputFieldBuilderOptions): void {
+		this.createModal(
+			new SvelteModalContent((modal, target) =>
+				mount(InputFieldBuilderComponent, {
+					target,
+					props: { mb: this.mb, options, onClose: () => modal.closeModal() },
+				}),
+			),
+			{ title: options.declaration ? 'Edit input field' : 'Insert input field' },
+		).open();
+	}
+
 	openSuggesterModal(
 		inputField: SuggesterLikeIFP,
 		selectCallback: (selected: SuggesterOption<MBLiteral>) => void,
 	): void {
 		this.createSearchModal(new SuggesterSelectModal(this.mb, selectCallback, inputField)).open();
+	}
+
+	openChoicePicker(picker: ChoicePickerOptions): void {
+		this.createModal(
+			new SvelteModalContent((modal, target) =>
+				mount(ChoicePickerModalComponent, {
+					target,
+					props: { mb: this.mb, picker, onClose: () => modal.closeModal() },
+				}),
+			),
+			{ title: picker.multiple ? 'Select options' : 'Select an option' },
+		).open();
+	}
+
+	openListEditor(editor: ListEditorOptions): void {
+		this.createModal(
+			new SvelteModalContent((modal, target) =>
+				mount(ListEditor, {
+					target,
+					props: { mb: this.mb, editor, onClose: () => modal.closeModal() },
+				}),
+			),
+			{ title: 'Edit list' },
+		).open();
+	}
+
+	openConfirmModal(options: ConfirmModalOptions): void {
+		this.createModal(
+			new SvelteModalContent((modal, target) =>
+				mount(ConfirmModalComponent, {
+					target,
+					props: {
+						message: options.message,
+						confirmText: options.confirmText,
+						onConfirm: () => {
+							options.onConfirm();
+							modal.closeModal();
+						},
+						onCancel: () => modal.closeModal(),
+					},
+				}),
+			),
+			options,
+		).open();
 	}
 
 	openImageSuggesterModal(

@@ -1,6 +1,7 @@
 import { InputFieldArgumentType } from 'meta-bind-core/src/config/FieldConfigs';
 import { AddLabelsInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/AddLabelsInputFieldArgument';
 import { AllowOtherInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/AllowOtherInputFieldArgument';
+import { AppearanceInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/AppearanceInputFieldArgument';
 import { ClassInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/ClassInputFieldArgument';
 import { DefaultValueInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/DefaultValueInputFieldArgument';
 import { LimitInputFieldArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/LimitInputFieldArgument';
@@ -38,6 +39,7 @@ export const INPUT_FIELD_ARGUMENT_MAP = {
 	[InputFieldArgumentType.LIMIT]: LimitInputFieldArgument,
 	[InputFieldArgumentType.ALLOW_OTHER]: AllowOtherInputFieldArgument,
 	[InputFieldArgumentType.MULTI_LINE]: MultiLineInputFieldArgument,
+	[InputFieldArgumentType.APPEARANCE]: AppearanceInputFieldArgument,
 } as const;
 
 export type InputFieldArgumentMapType<T extends InputFieldArgumentType> =

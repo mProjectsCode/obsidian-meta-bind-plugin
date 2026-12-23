@@ -13,6 +13,8 @@
 </script>
 
 <input
+	class="mb-input-control"
+	style:--mb-plain-value-width={`${(value?.toString() ?? props.placeholder).length}ch`}
 	type="number"
 	tabindex="0"
 	placeholder={props.placeholder}

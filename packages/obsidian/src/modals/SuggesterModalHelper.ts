@@ -5,6 +5,7 @@ import type { OptionSourceInputFieldArgument } from 'meta-bind-core/src/fields/f
 import { applyUseLinksArgument } from 'meta-bind-core/src/fields/fieldArguments/inputFieldArguments/arguments/UseLinksInputFieldArgument';
 import type { SuggesterLikeIFP } from 'meta-bind-core/src/fields/inputFields/fields/Suggester/SuggesterHelper';
 import { SuggesterOption } from 'meta-bind-core/src/fields/inputFields/fields/Suggester/SuggesterHelper';
+import type { OptionSourceLocation } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceTypes';
 import { deduplicateOptions } from 'meta-bind-core/src/fields/inputFields/optionSource/OptionSourceUtils';
 import type { MBLiteral } from 'meta-bind-core/src/utils/Literal';
 import type { ObsMetaBind } from 'meta-bind-obsidian/src/ObsMB';
@@ -20,6 +21,7 @@ export function getSuggesterOptions(
 	optionQueryArgs: OptionQueryInputFieldArgument[],
 	optionSourceArgs: OptionSourceInputFieldArgument[],
 	useLinks: UseLinksInputFieldArgumentValue,
+	location?: OptionSourceLocation,
 ): SuggesterOption<MBLiteral>[] {
 	const options: SuggesterOption<MBLiteral>[] = [];
 
@@ -39,7 +41,13 @@ export function getSuggesterOptions(
 			);
 			console.warn('meta-bind | failed to get dataview api', e);
 
-			return options;
+			return deduplicateOptions([
+				...options,
+				...mb.optionSourceResolver.resolveToSuggesterOptions(mb, optionSourceArgs, useLinks, {
+					filePath,
+					...location,
+				}),
+			]);
 		}
 
 		const fileValidator = z.object({
@@ -67,7 +75,9 @@ export function getSuggesterOptions(
 		}
 	}
 
-	options.push(...mb.optionSourceResolver.resolveToSuggesterOptions(mb, optionSourceArgs, useLinks));
+	options.push(
+		...mb.optionSourceResolver.resolveToSuggesterOptions(mb, optionSourceArgs, useLinks, { filePath, ...location }),
+	);
 
 	return deduplicateOptions(options);
 }
@@ -88,5 +98,6 @@ export function getSuggesterOptionsForInputField(
 		optionQueryArgs,
 		optionSourceArgs,
 		useLinksArg === undefined ? UseLinksInputFieldArgumentValue.TRUE : useLinksArg.value,
+		{ scope: inputField.mountable.scope },
 	);
 }

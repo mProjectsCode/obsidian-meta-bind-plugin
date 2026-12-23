@@ -92,6 +92,7 @@ export interface MetaBindPluginSettings {
 	viewFieldDisplayNullAsEmpty: boolean;
 	enableSyntaxHighlighting: boolean;
 	enableEditorRightClickMenu: boolean;
+	preferPlainInputFields: boolean;
 
 	inputFieldTemplates: InputFieldTemplate[];
 	buttonTemplates: ButtonConfig[];
@@ -113,6 +114,7 @@ export const DEFAULT_SETTINGS: MetaBindPluginSettings = {
 	viewFieldDisplayNullAsEmpty: false,
 	enableSyntaxHighlighting: true,
 	enableEditorRightClickMenu: true,
+	preferPlainInputFields: false,
 
 	inputFieldTemplates: [],
 	buttonTemplates: [],
