@@ -26,77 +26,129 @@ function getBlockBodyStart(source: string, lineEnd: number): number {
 	return character === '\n' || character === '\r' ? lineEnd + 1 : lineEnd;
 }
 
-/**
- * Find the input field declaration at the given cursor offset.
- * Supports both `meta-bind` code blocks and inline code spans.
- */
+interface Fence {
+	start: number;
+	end: number;
+	prefix: string;
+	marker: string;
+	info: string;
+}
+
+function* codeFences(source: string): Generator<Fence> {
+	for (const match of source.matchAll(/^([ \t>]*)(`{3,}|~{3,})(.*)$/gm)) {
+		const [line, prefix, marker, info] = match;
+		// Backticks in the info string indicate a possible inline code span.
+		if (marker.startsWith('`') && info.includes('`')) {
+			continue;
+		}
+		yield { start: match.index, end: match.index + line.length, prefix, marker, info: info.trim() };
+	}
+}
+
+function stripQuotePrefix(line: string, depth: number): string {
+	let remaining = line;
+	for (let level = 0; level < depth; level++) {
+		const quote = remaining.match(/^[ \t]*>[ \t]?/);
+		if (!quote) {
+			return line;
+		}
+		remaining = remaining.slice(quote[0].length);
+	}
+	return remaining;
+}
+
+function blockField(source: string, opening: Fence, closing: Fence): InputFieldTextRange | undefined {
+	if (opening.info !== 'meta-bind') {
+		return undefined;
+	}
+
+	// Only replace the body. The editor restores the opening fence's prefix on each line.
+	const from = getBlockBodyStart(source, opening.end);
+	const to = closing.start;
+	const { prefix } = opening;
+	const depth = prefix.split('>').length - 1;
+	const declaration = source
+		.slice(from, to)
+		.split(/\r\n|\r|\n/)
+		.map(line => stripQuotePrefix(line, depth))
+		.join('\n')
+		.trim();
+
+	if (declaration.startsWith('INPUT[')) {
+		return { from, to, declaration, placement: RenderChildType.BLOCK, prefix };
+	}
+	return undefined;
+}
+
+function isEscaped(line: string, index: number): boolean {
+	let backslashes = 0;
+	while (line[index - backslashes - 1] === '\\') {
+		backslashes++;
+	}
+	return backslashes % 2 === 1;
+}
+
+function inlineFieldAtCursor(source: string, cursor: number): InputFieldTextRange | undefined {
+	const lineStart = source.lastIndexOf('\n', cursor - 1) + 1;
+	const lineEnd = source.indexOf('\n', cursor);
+	const line = source.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
+	const runs = Array.from(line.matchAll(/`+/g), match => ({
+		start: match.index,
+		length: match[0].length,
+	}));
+
+	for (let i = 0; i < runs.length; i++) {
+		const opening = runs[i];
+		// A backslash escapes only the first backtick in an opening run.
+		const escaped = isEscaped(line, opening.start) ? 1 : 0;
+		const width = opening.length - escaped;
+		if (width === 0) {
+			continue;
+		}
+
+		let closingIndex = i + 1;
+		while (closingIndex < runs.length && runs[closingIndex].length !== width) {
+			closingIndex++;
+		}
+		if (closingIndex === runs.length) {
+			continue;
+		}
+
+		const closing = runs[closingIndex];
+		const from = lineStart + opening.start + escaped;
+		const to = lineStart + closing.start + width;
+		const declaration = source.slice(from + width, to - width).trim();
+		if (from <= cursor && cursor <= to && declaration.startsWith('INPUT[')) {
+			return { from, to, declaration, placement: RenderChildType.INLINE, prefix: '' };
+		}
+		// Shorter or longer runs inside this span are literal backticks.
+		i = closingIndex;
+	}
+	return undefined;
+}
+
+/** Find the editable field at the cursor, respecting Markdown code block boundaries. */
 export function findInputFieldTextRange(source: string, cursor: number): InputFieldTextRange | undefined {
-	let opening: RegExpExecArray | undefined;
-	for (const fence of source.matchAll(/^((?:[ \t]*>[ \t]*)*[ \t]*)(`{3,}|~{3,})(.*)$/gm)) {
-		const start = fence.index;
+	let opening: Fence | undefined;
+	for (const fence of codeFences(source)) {
 		if (!opening) {
-			if (start > cursor) {
+			if (fence.start > cursor) {
 				break;
-			}
-			if (fence[2][0] === '`' && fence[3].includes('`')) {
-				continue;
 			}
 			opening = fence;
 			continue;
 		}
-		const closing = fence[2][0] === opening[2][0] && fence[2].length >= opening[2].length && !fence[3].trim();
-		if (!closing) {
+
+		// A closing fence uses the same character at least as many times.
+		if (fence.info || !fence.marker.startsWith(opening.marker)) {
 			continue;
 		}
-		if (cursor <= start + fence[0].length) {
-			if (opening[3].trim() !== 'meta-bind') {
-				return undefined;
-			}
-			const from = getBlockBodyStart(source, opening.index + opening[0].length);
-			const prefix = opening[1];
-			const quoteCount = [...prefix].filter(char => char === '>').length;
-			const quotePrefix = new RegExp('^(?:[ \\t]*>[ \\t]?)' + '{' + quoteCount + '}');
-			const declaration = source
-				.slice(from, start)
-				.split(/\r\n|\r|\n/)
-				.map(line => line.replace(quotePrefix, ''))
-				.join('\n')
-				.trim();
-			if (declaration.startsWith('INPUT[')) {
-				return { from, to: start, declaration, placement: RenderChildType.BLOCK, prefix };
-			}
-			return undefined;
+		if (cursor <= fence.end) {
+			return blockField(source, opening, fence);
 		}
 		opening = undefined;
 	}
-	if (opening) {
-		return undefined;
-	}
 
-	const fromLine = source.lastIndexOf('\n', cursor - 1) + 1;
-	const nextLine = source.indexOf('\n', cursor);
-	const line = source.slice(fromLine, nextLine === -1 ? undefined : nextLine);
-	const delimiters = Array.from(line.matchAll(/`+/g));
-	for (let i = 0; i < delimiters.length; i++) {
-		const start = delimiters[i];
-		const backslashes = line.slice(0, start.index).match(/\\+$/)?.[0].length ?? 0;
-		// A backslash can escape the first backtick of an opening run.
-		const openLength = start[0].length - (backslashes % 2);
-		if (!openLength) {
-			continue;
-		}
-		const endIndex = delimiters.findIndex((end, index) => index > i && end[0].length === openLength);
-		if (endIndex === -1) {
-			continue;
-		}
-		const end = delimiters[endIndex];
-		const from = fromLine + start.index + (backslashes % 2);
-		const to = fromLine + end.index + end[0].length;
-		const declaration = line.slice(start.index + start[0].length, end.index).trim();
-		if (from <= cursor && cursor <= to && declaration.startsWith('INPUT[')) {
-			return { from, to, declaration, placement: RenderChildType.INLINE, prefix: '' };
-		}
-		i = endIndex;
-	}
-	return undefined;
+	// An unclosed block also prevents inline code from being interpreted as a field.
+	return opening ? undefined : inlineFieldAtCursor(source, cursor);
 }

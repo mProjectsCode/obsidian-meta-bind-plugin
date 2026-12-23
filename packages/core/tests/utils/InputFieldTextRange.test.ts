@@ -33,6 +33,22 @@ describe('findInputFieldTextRange', () => {
 		expect(range?.prefix).toBe('> > ');
 	});
 
+	test('matches longer tilde fences and strips only the complete quote prefix', () => {
+		const source = ['> > ~~~meta-bind', '>> INPUT[text(', '> keep this prefix', '> > ):name]', '> > ~~~~'].join(
+			'\n',
+		);
+		const range = findInputFieldTextRange(source, source.indexOf('name'));
+
+		expect(range?.prefix).toBe('> > ');
+		expect(range?.declaration).toBe('INPUT[text(\n> keep this prefix\n):name]');
+	});
+
+	test('ignores inline fields inside other code blocks even after a mismatched fence', () => {
+		const source = ['~~~js', '```', '`INPUT[text:name]`', '~~~'].join('\n');
+
+		expect(findInputFieldTextRange(source, source.indexOf('name'))).toBeUndefined();
+	});
+
 	test('does not include the carriage return in the declaration or range start for CRLF notes', () => {
 		const source = 'before\r\n```meta-bind\r\nINPUT[text:name]\r\n```\r\nafter';
 		const range = findInputFieldTextRange(source, source.indexOf('INPUT'));
@@ -70,6 +86,19 @@ describe('findInputFieldTextRange', () => {
 
 		expect(findInputFieldTextRange(source, source.indexOf('escaped'))).toBeUndefined();
 		expect(findInputFieldTextRange(source, source.indexOf('unclosed'))).toBeUndefined();
+	});
+
+	test('keeps an escaped backtick outside the editable span', () => {
+		const source = 'before \\``INPUT[text:name]` after';
+		const range = findInputFieldTextRange(source, source.indexOf('name'));
+
+		expect(source.slice(range?.from, range?.to)).toBe('`INPUT[text:name]`');
+	});
+
+	test('ignores field syntax inside a longer inline code span', () => {
+		const source = '``example `INPUT[text:name]` here``';
+
+		expect(findInputFieldTextRange(source, source.indexOf('name'))).toBeUndefined();
 	});
 
 	test('returns undefined when the cursor is outside a field', () => {
