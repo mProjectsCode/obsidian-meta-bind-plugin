@@ -31,7 +31,7 @@ export const P_EscapeCharacter: Parser<string> = P.string('\\')
 	});
 
 function createStringParser(quotes: string): Parser<string> {
-	return P.or(P_EscapeCharacter, P.noneOf(quotes + '\\'))
+	return P.or(P.string('\\' + quotes).result(quotes), P_EscapeCharacter, P.noneOf(quotes + '\\'))
 		.many()
 		.map(x => x.join(''))
 		.trim(P.string(quotes));
