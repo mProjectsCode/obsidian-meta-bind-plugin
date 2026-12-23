@@ -22,8 +22,7 @@
 </script>
 
 <div
-	class="checkbox-container"
-	class:is-enabled={value}
+	class={['checkbox-container', { 'is-enabled': value }]}
 	role="switch"
 	tabindex="0"
 	aria-checked={value}

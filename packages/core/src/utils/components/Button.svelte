@@ -22,11 +22,16 @@
 </script>
 
 <button
-	class="mb-button-inner {classes}"
-	class:mod-cta={variant === ButtonStyleType.PRIMARY}
-	class:mod-destructive={variant === ButtonStyleType.DESTRUCTIVE}
-	class:mod-plain={variant === ButtonStyleType.PLAIN}
-	class:disabled={disabled}
+	class={[
+		'mb-button-inner',
+		classes,
+		{
+			'mod-cta': variant === ButtonStyleType.PRIMARY,
+			'mod-destructive': variant === ButtonStyleType.DESTRUCTIVE,
+			'mod-plain': variant === ButtonStyleType.PLAIN,
+			disabled,
+		},
+	]}
 	aria-label={tooltip}
 	onclick={onclick}
 	disabled={disabled}

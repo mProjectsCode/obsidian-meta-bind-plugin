@@ -11,8 +11,7 @@
 </script>
 
 <div
-	class="checkbox-container"
-	class:is-enabled={boolChecked}
+	class={['checkbox-container', { 'is-enabled': boolChecked }]}
 	role="switch"
 	tabindex="0"
 	aria-checked={boolChecked}

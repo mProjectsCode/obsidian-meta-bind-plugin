@@ -182,12 +182,12 @@
 
 <SettingComponent name="Background image" description="A background image to use in the button.">
 	<span style="word-break: break-word">{buttonConfig.backgroundImage || 'none'}</span>
-	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeBackgroundImage()} tooltip="Select from vault"
-		>Change</Button
-	>
-	<Button variant={ButtonStyleType.DEFAULT} onclick={() => resetBackgroundImage()} tooltip="Reset to none"
-		><Icon mb={mb} iconName="x"></Icon></Button
-	>
+	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeBackgroundImage()} tooltip="Select from vault">
+		Change
+	</Button>
+	<Button variant={ButtonStyleType.DEFAULT} onclick={() => resetBackgroundImage()} tooltip="Reset to none">
+		<Icon mb={mb} iconName="x"></Icon>
+	</Button>
 </SettingComponent>
 
 <SettingComponent
@@ -305,8 +305,8 @@ Add action of type
 <div bind:this={buttonEl}></div>
 
 <ModalButtonGroup>
-	<Button variant={ButtonStyleType.PRIMARY} onclick={() => modal.okay($state.snapshot(buttonConfig))}
-		>{modal.options.submitText}</Button
-	>
+	<Button variant={ButtonStyleType.PRIMARY} onclick={() => modal.okay($state.snapshot(buttonConfig))}>
+		{modal.options.submitText}
+	</Button>
 	<Button variant={ButtonStyleType.DEFAULT} onclick={() => modal.cancel()}>Cancel</Button>
 </ModalButtonGroup>

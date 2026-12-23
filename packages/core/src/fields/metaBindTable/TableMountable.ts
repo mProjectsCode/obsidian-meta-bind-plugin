@@ -24,7 +24,11 @@ export interface MetaBindTableRow {
 
 type TableData = Record<string, MBExtendedLiteral>[];
 
-type TableComponent = SvelteComponent<object, { updateTable(cells: MetaBindTableRow[]): void }>;
+function isInvalidTable(value: unknown): boolean {
+	return value !== undefined && value !== null && !Array.isArray(value);
+}
+
+type TableComponent = SvelteComponent<object, { updateTable(cells: MetaBindTableRow[], invalid?: boolean): void }>;
 
 export class TableMountable extends FieldMountable {
 	bindTarget: BindTargetDeclaration;
@@ -49,6 +53,15 @@ export class TableMountable extends FieldMountable {
 		this.columns = columns;
 
 		this.inputSignal = new Signal<unknown>(undefined);
+		this.inputSignal.registerListener({
+			callback: value => {
+				if (isInvalidTable(value)) {
+					this.tableComponent?.updateTable([], true);
+					return;
+				}
+				this.updateDisplayValue(this.parseTableData(value));
+			},
+		});
 	}
 
 	registerSelfToMetadataManager(): undefined {
@@ -85,7 +98,8 @@ export class TableMountable extends FieldMountable {
 		const tableRows: MetaBindTableRow[] = [];
 
 		for (let i = 0; i < values.length; i++) {
-			if (typeof values[i] === 'object') {
+			const row = values[i];
+			if (row !== null && typeof row === 'object' && !Array.isArray(row)) {
 				const scope = new BindTargetScope({
 					storageType: this.bindTarget.storageType,
 					storageProp: this.bindTarget.storageProp.concat(parsePropPath([i.toString()])),
@@ -124,14 +138,14 @@ export class TableMountable extends FieldMountable {
 				tableRows.push({
 					cells: cells,
 					index: i,
-					value: values[i],
+					value: row,
 					isValid: true,
 				});
 			} else {
 				tableRows.push({
 					cells: [],
 					index: i,
-					value: values[i],
+					value: row,
 					isValid: false,
 				});
 			}
@@ -142,13 +156,20 @@ export class TableMountable extends FieldMountable {
 
 	removeColumn(index: number): void {
 		const value = this.getValue();
+		if (index < 0 || index >= value.length) {
+			return;
+		}
 		value.splice(index, 1);
 		this.updateDisplayValue(value);
 		this.updateMetadataManager(value);
 	}
 
 	addColumn(): void {
-		const value = this.getValue();
+		const current = this.metadataSubscription?.read();
+		if (isInvalidTable(current)) {
+			return;
+		}
+		const value = this.parseTableData(current);
 		value.push({});
 		this.updateDisplayValue(value);
 		this.updateMetadataManager(value);
@@ -165,12 +186,6 @@ export class TableMountable extends FieldMountable {
 			},
 		});
 
-		this.inputSignal.registerListener({
-			callback: value => {
-				this.updateDisplayValue(this.parseTableData(value));
-			},
-		});
-
 		this.registerSelfToMetadataManager();
 	}
 
@@ -180,6 +195,7 @@ export class TableMountable extends FieldMountable {
 		this.unregisterSelfFromMetadataManager();
 		if (this.tableComponent) {
 			void unmount(this.tableComponent);
+			this.tableComponent = undefined;
 		}
 
 		this.mb.domHelpers.showUnloadedMessage(targetEl, 'table');

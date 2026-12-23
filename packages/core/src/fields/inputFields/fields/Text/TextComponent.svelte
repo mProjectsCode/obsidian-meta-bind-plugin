@@ -32,6 +32,7 @@
 {#if props.limit !== undefined}
 	<span
 		class={`mb-content-limit-indicator ${value.length > props.limit ? 'mb-content-limit-indicator-overflow' : ''}`}
-		>{getLimitString(value.length, props.limit)}</span
 	>
+		{getLimitString(value.length, props.limit)}
+	</span>
 {/if}

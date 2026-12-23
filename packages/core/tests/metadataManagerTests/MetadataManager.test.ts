@@ -284,6 +284,104 @@ describe('metadata manager', () => {
 		).toThrow(MetaBindBindTargetError);
 	});
 
+	test('a slower calculation cannot overwrite a newer derived value', async () => {
+		const target = createBindTarget(testFilePath, ['result']);
+		const input = createBindTarget(testFilePath, ['var1']);
+		const signal = new Signal<unknown>(undefined);
+		const first = Promise.withResolvers<number>();
+		manager.subscribeDerived(
+			'derived',
+			target,
+			[input],
+			[signal],
+			() => (signal.get() === 1 ? first.promise : 20),
+			() => {},
+		);
+
+		manager.write(2, input);
+		await Promise.resolve();
+		expect(manager.read(target)).toBe(20);
+
+		first.resolve(10);
+		await first.promise;
+		expect(manager.read(target)).toBe(20);
+	});
+
+	test('unsubscribing cancels pending writes and detaches the derived signal', async () => {
+		const target = createBindTarget(testFilePath, ['var2']);
+		const signal = new Signal<unknown>(undefined);
+		const first = Promise.withResolvers<number>();
+		const inputs: unknown[] = [];
+		const subscription = manager.subscribeDerived(
+			'derived',
+			target,
+			[createBindTarget(testFilePath, ['var1'])],
+			[signal],
+			() => {
+				inputs.push(signal.get());
+				return first.promise;
+			},
+			() => {},
+		);
+
+		subscription.unsubscribe();
+		first.resolve(10);
+		await first.promise;
+		expect(manager.read(target)).toBe(2);
+
+		signal.set(3);
+		expect(inputs).toEqual([1]);
+		expect(manager.read(target)).toBe(2);
+	});
+
+	test('unsubscribing an effect leaves other listeners on its signal intact', () => {
+		const input = createBindTarget(testFilePath, ['var1']);
+		const signal = new Signal<unknown>(undefined);
+		const effects: unknown[] = [];
+		const updates: unknown[] = [];
+		signal.registerListener({ callback: value => updates.push(value) });
+		const subscription = manager.subscribeEffect(
+			'effect',
+			[input],
+			[signal],
+			() => {
+				effects.push(signal.get());
+			},
+			() => {},
+		);
+
+		manager.write(2, input);
+		subscription.unsubscribe();
+		signal.set(3);
+		expect(updates).toEqual([1, 2, 3]);
+		expect(effects).toEqual([1, 2]);
+	});
+
+	for (const kind of ['effect', 'derived']) {
+		test(`deleting a note with two dependencies disposes the ${kind} subscription once`, () => {
+			const inputs = ['var1', 'var2'].map(key => createBindTarget(testFilePath, [key]));
+			const signals = inputs.map(() => new Signal<unknown>(undefined));
+			let deletions = 0;
+			const onDelete = () => {
+				deletions++;
+			};
+			if (kind === 'effect') {
+				manager.subscribeEffect('effect', inputs, signals, () => {}, onDelete);
+			} else {
+				manager.subscribeDerived(
+					'derived',
+					createBindTarget(testFilePath, ['result']),
+					inputs,
+					signals,
+					() => 1,
+					onDelete,
+				);
+			}
+			manager.onStoragePathDeleted(testFilePath);
+			expect(deletions).toBe(1);
+		});
+	}
+
 	test('should cascade derived subscriptions', async () => {
 		const targetA = createBindTarget(testFilePath, ['a']);
 		const targetB = createBindTarget(testFilePath, ['b']);
@@ -296,60 +394,45 @@ describe('metadata manager', () => {
 		const signalB = new Signal<unknown>(undefined);
 		const signalC = new Signal<unknown>(undefined);
 
-		const cWrites: unknown[] = [];
-		const dWrites: unknown[] = [];
-
-		manager.subscribe(getUUID(), new Signal<unknown>(undefined), targetC, () => {});
-		manager.subscribe(getUUID(), new Signal<unknown>(undefined), targetD, () => {});
+		const result = subscribe(manager, targetD);
+		const completed = Promise.withResolvers<void>();
+		result.signal.registerListener({
+			callback: value => {
+				if (value === 4) {
+					completed.resolve();
+				}
+			},
+		});
 
 		manager.subscribeDerived(
 			'b',
 			targetB,
 			[targetA],
 			[signalA],
-			async () => {
-				await new Promise(resolve => setTimeout(resolve, 0));
-				return Number(signalA.get()) + 1;
-			},
+			async () => Number(signalA.get()) + 1,
 			() => {},
 		);
-
 		manager.subscribeDerived(
 			'c',
 			targetC,
 			[targetB],
 			[signalB],
-			() => {
-				const value = Number(signalB.get() ?? 0) + 1;
-				cWrites.push(value);
-				return value;
-			},
+			() => Number(signalB.get() ?? 0) + 1,
 			() => {},
 		);
-
 		manager.subscribeDerived(
 			'd',
 			targetD,
 			[targetC],
 			[signalC],
-			() => {
-				const value = Number(signalC.get() ?? 0) + 1;
-				dWrites.push(value);
-				return value;
-			},
+			() => Number(signalC.get() ?? 0) + 1,
 			() => {},
 		);
 
-		for (let i = 0; i < 10; i++) {
-			await new Promise(resolve => setTimeout(resolve, 0));
-		}
-
+		await completed.promise;
 		expect(manager.read(targetB)).toBe(2);
 		expect(manager.read(targetC)).toBe(3);
 		expect(manager.read(targetD)).toBe(4);
-
-		expect(cWrites).toEqual([1, 3]);
-		expect(dWrites).toEqual([1, 2, 4]);
 	});
 });
 

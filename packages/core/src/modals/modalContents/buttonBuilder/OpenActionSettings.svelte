@@ -24,9 +24,9 @@
 
 <SettingComponent name="Link" description="The link to open.">
 	<input type="text" bind:value={action.link} placeholder="[[Some Note]] or https://www.example.com" />
-	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFilePath()} tooltip="Select from vault"
-		><Icon iconName="list" mb={mb}></Icon></Button
-	>
+	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFilePath()} tooltip="Select from vault">
+		<Icon iconName="list" mb={mb}></Icon>
+	</Button>
 </SettingComponent>
 
 <SettingComponent name="New tab" description="Whether to open the link in a new tab.">

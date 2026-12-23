@@ -150,10 +150,6 @@ describe('options argument', () => {
 	);
 });
 
-// describe('should warn on deprecation', () => {
-//
-// });
-
 describe('should warn on invalid argument', () => {
 	test('INPUT[text(invalidArgument)]', () => {
 		const input = 'INPUT[text(invalidArgument)]';

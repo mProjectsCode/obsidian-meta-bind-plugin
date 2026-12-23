@@ -1,10 +1,1 @@
-// import { expect } from 'bun:test';
-
-// expect.extend({});
-
-let placeholder = 0;
-
-// @ts-ignore
-global.MB_DEBUG = true;
-// @ts-ignore
-global.MB_DEV_BUILD = true;
+Object.assign(globalThis, { MB_DEBUG: true, MB_DEV_BUILD: true });

@@ -1,897 +1,211 @@
-import { beforeEach, describe, expect, test } from 'bun:test';
-import { Stream, multi } from 'itertools-ts/es';
-import { InputFieldType } from 'meta-bind-core/src/config/FieldConfigs';
-import { stringifyLiteral } from 'meta-bind-core/src/utils/Literal';
-import { DEFAULT_VALUE_INDICATOR, TestMetaBind } from '../__mocks__/TestPlugin';
+import { afterEach, beforeEach, describe, expect, setSystemTime, spyOn, test } from 'bun:test';
+import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
+import type { InputFieldMountable } from 'meta-bind-core/src/fields/inputFields/InputFieldMountable';
+import { METADATA_CACHE_EXTERNAL_WRITE_LOCK_DURATION } from 'meta-bind-core/src/metadata/MetadataManager';
+import { BindTargetStorageType } from 'meta-bind-core/src/parsers/bindTargetParser/BindTargetDeclaration';
+import type { MBExtendedLiteral } from 'meta-bind-core/src/utils/Literal';
+import { TEST_FILE_PATH, TestMetaBind } from '../__mocks__/TestPlugin';
 
-const TEST_FILE_PATH = 'testFile';
-const TEST_PROP = 'testProp';
-
-const TEST_VALUES = {
-	UNDEFINED: undefined,
-	NULL: null,
-
-	EMPTY_STRING: '',
-	STRING: 'string',
-
-	TRUE: true,
-	FALSE: false,
-
-	BOOLEAN_STRING_TURE: 'true',
-	BOOLEAN_STRING_TURE_CAPITAL: 'True',
-	BOOLEAN_STRING_TURE_CAPITAL_2: 'TRUE',
-	BOOLEAN_STRING_FALSE: 'false',
-	BOOLEAN_STRING_FALSE_CAPITAL: 'False',
-	BOOLEAN_STRING_FALSE_CAPITAL_2: 'FALSE',
-
-	POSITIVE_INT: 123,
-	NEGATIVE_INT: -123,
-	POSITIVE_FLOAT: 123.456,
-	NEGATIVE_FLOAT: -123.456,
-
-	POSITIVE_NUMBER_STRING: '123',
-	NEGATIVE_NUMBER_STRING: '-123',
-	POSITIVE_FLOAT_STRING: '123.456',
-	NEGATIVE_FLOAT_STRING: '-123.456',
-
-	EMPTY_OBJECT: {},
-	OBJECT: { a: 1, b: 2 },
-
-	EMPTY_ARRAY: [],
-	ARRAY: [1, 2, 3],
-} as const;
-
-interface IPFTest {
-	type: InputFieldType;
-	testCases: IPFTestCase[];
+interface FieldBinding {
+	getValue(): unknown;
+	setValue(value: MBExtendedLiteral): void;
 }
 
-interface IPFTestCase {
-	declaration: string;
-	validValues?: any[];
-	validMappedValues?: [any, any][];
-	invalidValues?: any[];
+interface FieldCase {
+	fields: string[];
+	fallback: unknown;
+	values: [MBExtendedLiteral, MBExtendedLiteral, ...MBExtendedLiteral[]];
+	conversions?: [unknown, unknown][];
+	invalid?: unknown[];
 }
 
-const STANDARD_OPTION_VALUES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
-const STANDARD_OPTION_ARGUMENTS = STANDARD_OPTION_VALUES.map(x => `option(${x})`).join(', ');
-const STANDARD_OPTION_VALUES_ARRAY = [['a', 'b'], ['c', 'd', 'e'], ['f', 'g', 'h', 'i'], ['j']];
+const textConversions: [unknown, unknown][] = [
+	[123, '123'],
+	[-123, '-123'],
+	[123.456, '123.456'],
+	[-123.456, '-123.456'],
+	[true, 'true'],
+	[false, 'false'],
+];
+const numberConversions: [unknown, unknown][] = [
+	['0', 0],
+	['1', 1],
+	['5', 5],
+	['100', 100],
+];
+const options = '(option(a), option(b), option(c))';
+const today = '2024-06-09';
 
-let TEST_CONFIG: IPFTest[] = [
+const cases: FieldCase[] = [
+	{ fields: ['toggle'], fallback: false, values: [true, false], invalid: [0, 2, '', 'string', null, [1]] },
 	{
-		type: InputFieldType.TOGGLE,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.TOGGLE}:${TEST_PROP}]`,
-				validValues: [true, false],
-				invalidValues: [
-					0,
-					2,
-					TEST_VALUES.EMPTY_STRING,
-					TEST_VALUES.STRING,
-					TEST_VALUES.UNDEFINED,
-					TEST_VALUES.NULL,
-					TEST_VALUES.OBJECT,
-					TEST_VALUES.ARRAY,
-				],
-			},
-		],
+		fields: ['slider', 'progressBar'],
+		fallback: 0,
+		values: [5, 0, 1, 100],
+		conversions: numberConversions,
+		invalid: [-1, '', 'string', null, [1]],
 	},
 	{
-		type: InputFieldType.SLIDER,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.SLIDER}:${TEST_PROP}]`,
-				validValues: [0, 1, 5, 100],
-				validMappedValues: [
-					['0', 0],
-					['1', 1],
-					['5', 5],
-					['100', 100],
-				],
-				invalidValues: [
-					-1,
-					TEST_VALUES.EMPTY_STRING,
-					TEST_VALUES.STRING,
-					TEST_VALUES.UNDEFINED,
-					TEST_VALUES.NULL,
-					TEST_VALUES.OBJECT,
-					TEST_VALUES.ARRAY,
-				],
-			},
-		],
+		fields: ['number'],
+		fallback: null,
+		values: [-1, 0, 1, 5, 100],
+		conversions: [['-1', -1], ...numberConversions],
+		invalid: ['', 'string', null, [1]],
 	},
 	{
-		type: InputFieldType.TEXT,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.TEXT}:${TEST_PROP}]`,
-				validValues: [TEST_VALUES.EMPTY_STRING, TEST_VALUES.STRING],
-				validMappedValues: [
-					[TEST_VALUES.POSITIVE_INT, stringifyLiteral(TEST_VALUES.POSITIVE_INT)],
-					[TEST_VALUES.NEGATIVE_INT, stringifyLiteral(TEST_VALUES.NEGATIVE_INT)],
-					[TEST_VALUES.POSITIVE_FLOAT, stringifyLiteral(TEST_VALUES.POSITIVE_FLOAT)],
-					[TEST_VALUES.NEGATIVE_FLOAT, stringifyLiteral(TEST_VALUES.NEGATIVE_FLOAT)],
-					[TEST_VALUES.TRUE, stringifyLiteral(TEST_VALUES.TRUE)],
-					[TEST_VALUES.FALSE, stringifyLiteral(TEST_VALUES.FALSE)],
-				],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.NULL, TEST_VALUES.OBJECT, TEST_VALUES.ARRAY],
-			},
-		],
+		fields: ['text', 'textArea', 'editor'],
+		fallback: '',
+		values: ['string', ''],
+		conversions: textConversions,
+		invalid: [null, [1]],
 	},
 	{
-		type: InputFieldType.TEXT_AREA,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.TEXT_AREA}:${TEST_PROP}]`,
-				validValues: [TEST_VALUES.EMPTY_STRING, TEST_VALUES.STRING],
-				validMappedValues: [
-					[TEST_VALUES.POSITIVE_INT, stringifyLiteral(TEST_VALUES.POSITIVE_INT)],
-					[TEST_VALUES.NEGATIVE_INT, stringifyLiteral(TEST_VALUES.NEGATIVE_INT)],
-					[TEST_VALUES.POSITIVE_FLOAT, stringifyLiteral(TEST_VALUES.POSITIVE_FLOAT)],
-					[TEST_VALUES.NEGATIVE_FLOAT, stringifyLiteral(TEST_VALUES.NEGATIVE_FLOAT)],
-					[TEST_VALUES.TRUE, stringifyLiteral(TEST_VALUES.TRUE)],
-					[TEST_VALUES.FALSE, stringifyLiteral(TEST_VALUES.FALSE)],
-				],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.NULL, TEST_VALUES.OBJECT, TEST_VALUES.ARRAY],
-			},
-		],
+		fields: ['select', 'inlineSelect', 'suggester'].map(field => field + options),
+		fallback: null,
+		values: ['a', 'b', 'c', 'string', ''],
+		invalid: [null],
 	},
 	{
-		type: InputFieldType.SELECT,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.SELECT}(${STANDARD_OPTION_ARGUMENTS}):${TEST_PROP}]`,
-				validValues: [...STANDARD_OPTION_VALUES, TEST_VALUES.STRING, TEST_VALUES.EMPTY_STRING],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.NULL, TEST_VALUES.OBJECT],
-			},
+		fields: [
+			'list',
+			'inlineList',
+			'inlineListSuggester',
+			...['multiSelect', 'listSuggester', 'inlineListSuggester'].map(field => field + options),
 		],
+		fallback: [],
+		values: [['a', 'b'], ['c'], ['c', 'b', 'a'], []],
+		conversions: [
+			['string', ['string']],
+			['', ['']],
+		],
+		invalid: [null],
 	},
 	{
-		type: InputFieldType.MULTI_SELECT,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.MULTI_SELECT}(${STANDARD_OPTION_ARGUMENTS}):${TEST_PROP}]`,
-				validValues: STANDARD_OPTION_VALUES_ARRAY,
-				validMappedValues: [
-					[TEST_VALUES.STRING, [TEST_VALUES.STRING]],
-					[TEST_VALUES.EMPTY_STRING, [TEST_VALUES.EMPTY_STRING]],
-				],
-				invalidValues: [TEST_VALUES.NULL, TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT],
-			},
-		],
+		fields: ['datePicker'],
+		fallback: today,
+		values: ['2021-01-01', '2021-01-02', null],
+		invalid: [[1], '', 'string', 123, -123],
 	},
 	{
-		type: InputFieldType.DATE_PICKER,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.DATE_PICKER}:${TEST_PROP}]`,
-				validValues: ['2021-01-01', '2021-01-02', '2021-01-03', TEST_VALUES.NULL],
-				invalidValues: [
-					TEST_VALUES.UNDEFINED,
-					TEST_VALUES.OBJECT,
-					TEST_VALUES.ARRAY,
-					TEST_VALUES.EMPTY_STRING,
-					TEST_VALUES.STRING,
-					TEST_VALUES.POSITIVE_INT,
-					TEST_VALUES.NEGATIVE_INT,
-				],
-			},
-		],
+		fields: ['date', 'dateTime'],
+		fallback: today,
+		values: ['string', ''],
+		conversions: [...textConversions, [null, '']],
+		invalid: [[1]],
 	},
 	{
-		type: InputFieldType.NUMBER,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.NUMBER}:${TEST_PROP}]`,
-				validValues: [-1, 0, 1, 5, 100],
-				validMappedValues: [
-					['-1', -1],
-					['0', 0],
-					['1', 1],
-					['5', 5],
-					['100', 100],
-				],
-				invalidValues: [
-					TEST_VALUES.EMPTY_STRING,
-					TEST_VALUES.STRING,
-					TEST_VALUES.UNDEFINED,
-					TEST_VALUES.NULL,
-					TEST_VALUES.OBJECT,
-					TEST_VALUES.ARRAY,
-				],
-			},
-		],
-	},
-	{
-		type: InputFieldType.SUGGESTER,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.SUGGESTER}(${STANDARD_OPTION_ARGUMENTS}):${TEST_PROP}]`,
-				validValues: [...STANDARD_OPTION_VALUES, TEST_VALUES.STRING, TEST_VALUES.EMPTY_STRING],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.NULL, TEST_VALUES.OBJECT],
-			},
-		],
-	},
-	{
-		type: InputFieldType.EDITOR,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.EDITOR}:${TEST_PROP}]`,
-				validValues: [TEST_VALUES.EMPTY_STRING, TEST_VALUES.STRING],
-				validMappedValues: [
-					[TEST_VALUES.POSITIVE_INT, stringifyLiteral(TEST_VALUES.POSITIVE_INT)],
-					[TEST_VALUES.NEGATIVE_INT, stringifyLiteral(TEST_VALUES.NEGATIVE_INT)],
-					[TEST_VALUES.POSITIVE_FLOAT, stringifyLiteral(TEST_VALUES.POSITIVE_FLOAT)],
-					[TEST_VALUES.NEGATIVE_FLOAT, stringifyLiteral(TEST_VALUES.NEGATIVE_FLOAT)],
-					[TEST_VALUES.TRUE, stringifyLiteral(TEST_VALUES.TRUE)],
-					[TEST_VALUES.FALSE, stringifyLiteral(TEST_VALUES.FALSE)],
-				],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.NULL, TEST_VALUES.OBJECT, TEST_VALUES.ARRAY],
-			},
-		],
-	},
-	{
-		type: InputFieldType.PROGRESS_BAR,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.PROGRESS_BAR}:${TEST_PROP}]`,
-				validValues: [0, 1, 5, 100],
-				validMappedValues: [
-					['0', 0],
-					['1', 1],
-					['5', 5],
-					['100', 100],
-				],
-				invalidValues: [
-					-1,
-					TEST_VALUES.EMPTY_STRING,
-					TEST_VALUES.STRING,
-					TEST_VALUES.UNDEFINED,
-					TEST_VALUES.NULL,
-					TEST_VALUES.OBJECT,
-					TEST_VALUES.ARRAY,
-				],
-			},
-		],
-	},
-	{
-		type: InputFieldType.INLINE_SELECT,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.INLINE_SELECT}(${STANDARD_OPTION_ARGUMENTS}):${TEST_PROP}]`,
-				validValues: [...STANDARD_OPTION_VALUES, TEST_VALUES.STRING, TEST_VALUES.EMPTY_STRING],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.NULL, TEST_VALUES.OBJECT],
-			},
-		],
-	},
-	{
-		type: InputFieldType.IMAGE_SUGGESTER,
-		testCases: [],
-		// declaration: `INPUT[${InputFieldType.IMAGE_SUGGESTER}(${STANDARD_OPTION_ARGUMENTS}):${TEST_PROP}]`,
-		// exampleValues: STANDARD_OPTION_VALUES, // TODO: fix image to uri app not found
-	},
-	{
-		type: InputFieldType.LIST,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.LIST}:${TEST_PROP}]`,
-				validValues: STANDARD_OPTION_VALUES_ARRAY,
-				validMappedValues: [
-					[TEST_VALUES.STRING, [TEST_VALUES.STRING]],
-					[TEST_VALUES.EMPTY_STRING, [TEST_VALUES.EMPTY_STRING]],
-				],
-				invalidValues: [TEST_VALUES.NULL, TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT],
-			},
-		],
-	},
-	{
-		type: InputFieldType.LIST_SUGGESTER,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.LIST_SUGGESTER}(${STANDARD_OPTION_ARGUMENTS}):${TEST_PROP}]`,
-				validValues: STANDARD_OPTION_VALUES_ARRAY,
-				validMappedValues: [
-					[TEST_VALUES.STRING, [TEST_VALUES.STRING]],
-					[TEST_VALUES.EMPTY_STRING, [TEST_VALUES.EMPTY_STRING]],
-				],
-				invalidValues: [TEST_VALUES.NULL, TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT],
-			},
-		],
-	},
-	{
-		type: InputFieldType.DATE,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.DATE}:${TEST_PROP}]`,
-				validValues: [TEST_VALUES.EMPTY_STRING, TEST_VALUES.STRING],
-				validMappedValues: [
-					[TEST_VALUES.POSITIVE_INT, stringifyLiteral(TEST_VALUES.POSITIVE_INT)],
-					[TEST_VALUES.NEGATIVE_INT, stringifyLiteral(TEST_VALUES.NEGATIVE_INT)],
-					[TEST_VALUES.POSITIVE_FLOAT, stringifyLiteral(TEST_VALUES.POSITIVE_FLOAT)],
-					[TEST_VALUES.NEGATIVE_FLOAT, stringifyLiteral(TEST_VALUES.NEGATIVE_FLOAT)],
-					[TEST_VALUES.TRUE, stringifyLiteral(TEST_VALUES.TRUE)],
-					[TEST_VALUES.FALSE, stringifyLiteral(TEST_VALUES.FALSE)],
-					[TEST_VALUES.NULL, ''],
-				],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT, TEST_VALUES.ARRAY],
-			},
-		],
-	},
-	{
-		type: InputFieldType.TIME,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.TIME}:${TEST_PROP}]`,
-				validValues: [TEST_VALUES.EMPTY_STRING, TEST_VALUES.STRING],
-				validMappedValues: [
-					[TEST_VALUES.POSITIVE_INT, stringifyLiteral(TEST_VALUES.POSITIVE_INT)],
-					[TEST_VALUES.NEGATIVE_INT, stringifyLiteral(TEST_VALUES.NEGATIVE_INT)],
-					[TEST_VALUES.POSITIVE_FLOAT, stringifyLiteral(TEST_VALUES.POSITIVE_FLOAT)],
-					[TEST_VALUES.NEGATIVE_FLOAT, stringifyLiteral(TEST_VALUES.NEGATIVE_FLOAT)],
-					[TEST_VALUES.TRUE, stringifyLiteral(TEST_VALUES.TRUE)],
-					[TEST_VALUES.FALSE, stringifyLiteral(TEST_VALUES.FALSE)],
-					[TEST_VALUES.NULL, ''],
-				],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT, TEST_VALUES.ARRAY],
-			},
-		],
-	},
-	{
-		type: InputFieldType.INLINE_LIST_SUGGESTER,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.INLINE_LIST_SUGGESTER}(${STANDARD_OPTION_ARGUMENTS}):${TEST_PROP}]`,
-				validValues: STANDARD_OPTION_VALUES_ARRAY,
-				validMappedValues: [
-					[TEST_VALUES.STRING, [TEST_VALUES.STRING]],
-					[TEST_VALUES.EMPTY_STRING, [TEST_VALUES.EMPTY_STRING]],
-				],
-				invalidValues: [TEST_VALUES.NULL, TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT],
-			},
-		],
-	},
-	{
-		type: InputFieldType.INLINE_LIST,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.INLINE_LIST}:${TEST_PROP}]`,
-				validValues: STANDARD_OPTION_VALUES_ARRAY,
-				validMappedValues: [
-					[TEST_VALUES.STRING, [TEST_VALUES.STRING]],
-					[TEST_VALUES.EMPTY_STRING, [TEST_VALUES.EMPTY_STRING]],
-				],
-				invalidValues: [TEST_VALUES.NULL, TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT],
-			},
-		],
-	},
-	{
-		type: InputFieldType.INLINE_LIST_SUGGESTER,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.INLINE_LIST_SUGGESTER}:${TEST_PROP}]`,
-				validValues: STANDARD_OPTION_VALUES_ARRAY,
-				validMappedValues: [
-					[TEST_VALUES.STRING, [TEST_VALUES.STRING]],
-					[TEST_VALUES.EMPTY_STRING, [TEST_VALUES.EMPTY_STRING]],
-				],
-				invalidValues: [TEST_VALUES.NULL, TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT],
-			},
-		],
-	},
-	{
-		type: InputFieldType.DATE_TIME,
-		testCases: [
-			{
-				declaration: `INPUT[${InputFieldType.DATE_TIME}:${TEST_PROP}]`,
-				validValues: [TEST_VALUES.EMPTY_STRING, TEST_VALUES.STRING],
-				validMappedValues: [
-					[TEST_VALUES.POSITIVE_INT, stringifyLiteral(TEST_VALUES.POSITIVE_INT)],
-					[TEST_VALUES.NEGATIVE_INT, stringifyLiteral(TEST_VALUES.NEGATIVE_INT)],
-					[TEST_VALUES.POSITIVE_FLOAT, stringifyLiteral(TEST_VALUES.POSITIVE_FLOAT)],
-					[TEST_VALUES.NEGATIVE_FLOAT, stringifyLiteral(TEST_VALUES.NEGATIVE_FLOAT)],
-					[TEST_VALUES.TRUE, stringifyLiteral(TEST_VALUES.TRUE)],
-					[TEST_VALUES.FALSE, stringifyLiteral(TEST_VALUES.FALSE)],
-					[TEST_VALUES.NULL, ''],
-				],
-				invalidValues: [TEST_VALUES.UNDEFINED, TEST_VALUES.OBJECT, TEST_VALUES.ARRAY],
-			},
-		],
+		fields: ['time'],
+		fallback: '00:00',
+		values: ['12:34', '', 'string'],
+		conversions: [...textConversions, [null, '']],
+		invalid: [[1]],
 	},
 ];
 
-function getTestName(value: any): string {
-	return JSON.stringify(value) ?? 'undefined';
-}
+describe('input field bindings', () => {
+	let mb: TestMetaBind;
+	const mounted: InputFieldMountable[] = [];
 
-describe('IPF', () => {
-	let testPlugin: TestMetaBind;
+	beforeEach(() => {
+		setSystemTime(new Date(2024, 5, 9, 12));
+		mb = new TestMetaBind();
+	});
 
-	function runTestCase(TEST_CONFIG: IPFTest, TEST_CASE: IPFTestCase): void {
-		// NOTE: all signal spys have a -1 to account for the initial signal set on mount
+	afterEach(() => {
+		setSystemTime();
+		for (const mountable of mounted.splice(0)) {
+			mountable.unmount();
+		}
+	});
 
-		beforeEach(() => {
-			testPlugin = new TestMetaBind();
+	function mount(field: string, key = 'value'): FieldBinding {
+		const mountable = mb.api.createInputFieldMountable(TEST_FILE_PATH, {
+			declaration: `INPUT[${field}:${key}]`,
+			renderChildType: RenderChildType.BLOCK,
 		});
-
-		describe('load behavior', () => {
-			describe('should load with front-matter value if front-matter value is valid for that IPF', () => {
-				for (const validValue of TEST_CASE.validValues ?? []) {
-					test(getTestName(validValue), () => {
-						testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.createInitialCache({ [TEST_PROP]: validValue });
-						testPlugin.initializeAllTestInputFields();
-
-						// check that the input field value is the value of the bound property in the front-matter cache
-						testPlugin.expectAllTestInputFieldValuesToEqual([validValue]);
-						// check that the value of the IPF has not been altered
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0]);
-						// check that the input field did not update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-					});
-				}
-
-				for (const validValue of TEST_CASE.validMappedValues ?? []) {
-					test(`${getTestName(validValue[0])} reads as ${getTestName(validValue[1])}`, () => {
-						testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.createInitialCache({ [TEST_PROP]: validValue[0] });
-						testPlugin.initializeAllTestInputFields();
-
-						// check that the input field value represents the value of the bound property in the front-matter cache
-						testPlugin.expectAllTestInputFieldValuesToEqual([validValue[1]]);
-						// check that the value of the IPF has not been altered
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0]);
-						// check that the input field did not update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-					});
-				}
-			});
-
-			describe('should load with default value if front-matter value is invalid for that IPF', () => {
-				for (const invalidValue of TEST_CASE.invalidValues ?? []) {
-					test(getTestName(invalidValue), () => {
-						testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.createInitialCache({ [TEST_PROP]: invalidValue });
-						testPlugin.initializeAllTestInputFields();
-
-						// check that the input field value is the default value of the IPF, since the front-matter value is invalid
-						testPlugin.expectAllTestInputFieldValuesToEqual([DEFAULT_VALUE_INDICATOR]);
-						// check that the value of the IPF has not been altered
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0]);
-						// check that the input field did not update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-					});
-				}
-			});
-
-			test('should load with default value when front-matter field not present', () => {
-				testPlugin.addTestInputField(TEST_CASE.declaration);
-
-				testPlugin.initializeTest();
-				testPlugin.initializeAllTestInputFields();
-
-				// check that the input field value is the default value
-				testPlugin.expectAllTestInputFieldValuesToEqual([DEFAULT_VALUE_INDICATOR]);
-				// check that the value of the IPF has not been altered
-				testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0]);
-				// check that the input field did not update the metadata manager
-				testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-			});
-		});
-
-		describe('external update behaviour', () => {
-			describe('should update to front-matter value if front-matter value is valid for that IPF', () => {
-				for (const validValue of TEST_CASE.validValues ?? []) {
-					test(getTestName(validValue), () => {
-						testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.initializeAllTestInputFields();
-
-						testPlugin.setCacheExternally({ [TEST_PROP]: validValue });
-
-						// check that the input field value is the value of the bound property in the front-matter cache
-						testPlugin.expectAllTestInputFieldValuesToEqual([validValue]);
-						// check that the value of the IPF has only been set once
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([1]);
-						// check that the input field did not update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-					});
-				}
-
-				for (const validValue of TEST_CASE.validMappedValues ?? []) {
-					test(`${getTestName(validValue[0])} reads as ${getTestName(validValue[1])}`, () => {
-						testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.initializeAllTestInputFields();
-
-						testPlugin.setCacheExternally({ [TEST_PROP]: validValue[0] });
-
-						// check that the input field value is the value of the bound property in the front-matter cache
-						testPlugin.expectAllTestInputFieldValuesToEqual([validValue[1]]);
-						// check that the value of the IPF has only been set once
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([1]);
-						// check that the input field did not update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-					});
-				}
-			});
-
-			describe('should update to default value if front-matter value is invalid for that IPF', () => {
-				for (const invalidValue of TEST_CASE.invalidValues ?? []) {
-					test(getTestName(invalidValue), () => {
-						testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.initializeAllTestInputFields();
-
-						testPlugin.setCacheExternally({ [TEST_PROP]: invalidValue });
-
-						// check that the input field value is the default value of the IPF, since the front-matter value is invalid
-						testPlugin.expectAllTestInputFieldValuesToEqual([DEFAULT_VALUE_INDICATOR]);
-						// check that the value of the IPF has only been set once or less, if the value is equal to the default value
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimesOrLess([1]);
-						// check that the input field did not update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-					});
-				}
-			});
-		});
-
-		describe('internal update behaviour', () => {
-			describe('should update metadata manager exactly once when user updates input field', () => {
-				for (const validValue of TEST_CASE.validValues ?? []) {
-					test(getTestName(validValue), () => {
-						const index = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.initializeAllTestInputFields();
-
-						// emulate user updating the input field
-						testPlugin.setTestInputFieldValue(index, validValue);
-
-						// check that the input field value has actually updated
-						testPlugin.expectAllTestInputFieldValuesToEqual([validValue]);
-						// check that the metadata manager was updated
-						expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(validValue);
-						// check that the value of the IPF has only been set once
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([1]);
-						// check that the input field did update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-					});
-				}
-			});
-		});
-
-		describe('internal external update interaction behaviour', () => {
-			describe('should not update on external update right after internal update', () => {
-				const valueStream1 = Stream.of(TEST_CASE.validValues ?? []);
-				const valueStream2 = Stream.ofCycle(valueStream1).skip(1);
-
-				for (const [validValue, otherValidValue] of multi.zip(valueStream1, valueStream2)) {
-					test(getTestName(validValue), () => {
-						const index = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.initializeAllTestInputFields();
-
-						// emulate user updating the input field
-						testPlugin.setTestInputFieldValue(index, validValue);
-
-						// emulate external update
-						testPlugin.setCacheExternally({ [TEST_PROP]: otherValidValue });
-
-						// make sure the values are not the same, otherwise the test is pointless
-						expect(validValue).not.toEqual(otherValidValue);
-
-						// check that the input field value was not updated by the external update
-						testPlugin.expectAllTestInputFieldValuesToEqual([validValue]);
-						// check that the metadata manager was not updated by the external update
-						expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(validValue);
-						// check that the value of the IPF has only been set once
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([1]);
-						// check that the input field did update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-					});
-				}
-			});
-
-			describe('should update on external update after some update cycles after internal update', () => {
-				const valueStream1 = Stream.of(TEST_CASE.validValues ?? []);
-				const valueStream2 = Stream.ofCycle(valueStream1).skip(1);
-
-				for (const [validValue, otherValidValue] of multi.zip(valueStream1, valueStream2)) {
-					test(getTestName(validValue), async () => {
-						const index = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.initializeAllTestInputFields();
-
-						// emulate user updating the input field
-						testPlugin.setTestInputFieldValue(index, validValue);
-
-						await testPlugin.cycleMetadataManagerUntilThreshold();
-
-						// emulate external update
-						testPlugin.setCacheExternally({ [TEST_PROP]: otherValidValue });
-
-						// make sure the values are not the same, otherwise the test is pointless
-						expect(validValue).not.toEqual(otherValidValue);
-
-						// check that the input field value was not updated by the external update
-						testPlugin.expectAllTestInputFieldValuesToEqual([otherValidValue]);
-						// check that the metadata manager was not updated by the external update
-						expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(otherValidValue);
-						// check that the value of the IPF has only been set twice, once on user input and once on external update
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([2]);
-						// check that the input field did update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-					});
-				}
-			});
-
-			describe('should update on internal update right after external update', () => {
-				const valueStream1 = Stream.of(TEST_CASE.validValues ?? []);
-				const valueStream2 = Stream.ofCycle(valueStream1).skip(1);
-
-				for (const [validValue, otherValidValue] of multi.zip(valueStream1, valueStream2)) {
-					test(getTestName(validValue), () => {
-						const index = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-						testPlugin.initializeTest();
-						testPlugin.initializeAllTestInputFields();
-
-						// emulate external update
-						testPlugin.setCacheExternally({ [TEST_PROP]: validValue });
-
-						// emulate user updating the input field
-						testPlugin.setTestInputFieldValue(index, otherValidValue);
-
-						// make sure the values are not the same, otherwise the test is pointless
-						expect(validValue).not.toEqual(otherValidValue);
-
-						// check that the input field value was not updated by the external update
-						testPlugin.expectAllTestInputFieldValuesToEqual([otherValidValue]);
-						// check that the metadata manager was not updated by the external update
-						expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(otherValidValue);
-						// check that the value of the IPF has only been set twice, once on external update and once on user input
-						testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([2]);
-						// check that the input field did update the metadata manager
-						testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-					});
-				}
-			});
-		});
-
-		describe('multiple IFP interactions', () => {
-			/*
-			 * TODO
-			 *  - test that all input fields bound to the same property update on external update - done
-			 *  - test that all input fields bound to the same property update on internal update - done
-			 *  - test that all input fields bound to the same property load the same values - done
-			 *  - test that input fields bound to different properties do not update each other
-			 */
-
-			describe('load behaviour', () => {
-				describe('should load with front-matter value if front-matter value is valid for that IPF', () => {
-					for (const validValue of TEST_CASE.validValues ?? []) {
-						test(getTestName(validValue), () => {
-							const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-							const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-							testPlugin.initializeTest();
-							testPlugin.createInitialCache({ [TEST_PROP]: validValue });
-							testPlugin.initializeAllTestInputFields();
-
-							// check that the input field value is the value of the bound property in the front-matter cache
-							testPlugin.expectAllTestInputFieldValuesToEqual([validValue, validValue]);
-							// check that the value of the IPF has not been altered
-							testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0, 0]);
-							// check that the input field did not update the metadata manager
-							testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-						});
-					}
-
-					for (const validValue of TEST_CASE.validMappedValues ?? []) {
-						test(`${getTestName(validValue[0])} reads as ${getTestName(validValue[1])}`, () => {
-							const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-							const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-							testPlugin.initializeTest();
-							testPlugin.createInitialCache({ [TEST_PROP]: validValue[0] });
-							testPlugin.initializeAllTestInputFields();
-
-							// check that the input field value is the mapped value of the bound property in the front-matter cache
-							testPlugin.expectAllTestInputFieldValuesToEqual([validValue[1], validValue[1]]);
-							// check that the value of the IPF has not been altered
-							testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0, 0]);
-							// check that the input field did not update the metadata manager
-							testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-						});
-					}
-				});
-
-				describe('should load with default value if front-matter value is invalid for that IPF', () => {
-					for (const invalidValue of TEST_CASE.invalidValues ?? []) {
-						test(getTestName(invalidValue), () => {
-							const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-							const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-							testPlugin.initializeTest();
-							testPlugin.createInitialCache({ [TEST_PROP]: invalidValue });
-							testPlugin.initializeAllTestInputFields();
-
-							// check that the input field value is the default value of the IPF, since the front-matter value is invalid
-							testPlugin.expectAllTestInputFieldValuesToEqual([
-								DEFAULT_VALUE_INDICATOR,
-								DEFAULT_VALUE_INDICATOR,
-							]);
-							// check that the value of the IPF has not been altered
-							testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0, 0]);
-							// check that the input field did not update the metadata manager
-							testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-						});
-					}
-				});
-
-				test('should load with default value when front-matter field not present', () => {
-					const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-					const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-					testPlugin.initializeTest();
-					testPlugin.initializeAllTestInputFields();
-
-					// check that the input field value is the default value of the IPF
-					testPlugin.expectAllTestInputFieldValuesToEqual([DEFAULT_VALUE_INDICATOR, DEFAULT_VALUE_INDICATOR]);
-					// check that the value of the IPF has not been altered
-					testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([0, 0]);
-					// check that the input field did not update the metadata manager
-					testPlugin.expectMetadataManagerToHaveUpdatedTimes(0);
-				});
-			});
-
-			describe('internal update behaviour', () => {
-				describe('should update metadata manager exactly once when user updates input field', () => {
-					for (const validValue of TEST_CASE.validValues ?? []) {
-						test(getTestName(validValue), () => {
-							const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-							const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-							testPlugin.initializeTest();
-							testPlugin.initializeAllTestInputFields();
-
-							// emulate user updating the input field
-							testPlugin.setTestInputFieldValue(index1, validValue);
-
-							// check that the input field value has actually updated
-							testPlugin.expectAllTestInputFieldValuesToEqual([validValue, validValue]);
-							// check that the metadata manager was updated
-							expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(validValue);
-							// check that the value of the IPF has only been set on user update
-							testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([1, 1]);
-							// check that the input field did update the metadata manager
-							testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-						});
-					}
-				});
-			});
-
-			describe('internal external update interaction behaviour', () => {
-				describe('should not update on external update right after internal update', () => {
-					const valueStream1 = Stream.of(TEST_CASE.validValues ?? []);
-					const valueStream2 = Stream.ofCycle(valueStream1).skip(1);
-
-					for (const [validValue, otherValidValue] of multi.zip(valueStream1, valueStream2)) {
-						test(getTestName(validValue), () => {
-							const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-							const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-							testPlugin.initializeTest();
-							testPlugin.initializeAllTestInputFields();
-
-							// emulate user updating the input field
-							testPlugin.setTestInputFieldValue(index1, validValue);
-
-							testPlugin.setCacheExternally({ [TEST_PROP]: otherValidValue });
-
-							// make sure the values are not the same, otherwise the test is pointless
-							expect(validValue).not.toEqual(otherValidValue);
-
-							// check that the input field value was not updated by the external update
-							testPlugin.expectAllTestInputFieldValuesToEqual([validValue, validValue]);
-							// check that the metadata manager was not updated by the external update
-							expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(validValue);
-							// check that the value of the IPF has only been set on user update
-							testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([1, 1]);
-							// check that the input field did update the metadata manager
-							testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-						});
-					}
-				});
-
-				describe('should update on external update after some update cycles after internal update', () => {
-					const valueStream1 = Stream.of(TEST_CASE.validValues ?? []);
-					const valueStream2 = Stream.ofCycle(valueStream1).skip(1);
-
-					for (const [validValue, otherValidValue] of multi.zip(valueStream1, valueStream2)) {
-						test(getTestName(validValue), async () => {
-							const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-							const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-							testPlugin.initializeTest();
-							testPlugin.initializeAllTestInputFields();
-
-							// emulate user updating the input field
-							testPlugin.setTestInputFieldValue(index1, validValue);
-
-							await testPlugin.cycleMetadataManagerUntilThreshold();
-
-							testPlugin.setCacheExternally({ [TEST_PROP]: otherValidValue });
-
-							// make sure the values are not the same, otherwise the test is pointless
-							expect(validValue).not.toEqual(otherValidValue);
-
-							// check that the input field value was updated by the external update
-							testPlugin.expectAllTestInputFieldValuesToEqual([otherValidValue, otherValidValue]);
-							// check that the metadata manager was updated by the external update
-							expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(otherValidValue);
-							// check that the value of the IPF has only been set twice, once on user update and once on external update
-							testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([2, 2]);
-							// check that the input field did update the metadata manager
-							testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-						});
-					}
-				});
-
-				describe('should update on internal update right after external update', () => {
-					const valueStream1 = Stream.of(TEST_CASE.validValues ?? []);
-					const valueStream2 = Stream.ofCycle(valueStream1).skip(1);
-
-					for (const [validValue, otherValidValue] of multi.zip(valueStream1, valueStream2)) {
-						test(getTestName(validValue), () => {
-							const index1 = testPlugin.addTestInputField(TEST_CASE.declaration);
-							const index2 = testPlugin.addTestInputField(TEST_CASE.declaration);
-
-							testPlugin.initializeTest();
-							testPlugin.initializeAllTestInputFields();
-
-							testPlugin.setCacheExternally({ [TEST_PROP]: validValue });
-
-							// emulate user updating the input field
-							testPlugin.setTestInputFieldValue(index1, otherValidValue);
-
-							// make sure the values are not the same, otherwise the test is pointless
-							expect(validValue).not.toEqual(otherValidValue);
-
-							// check that the input field value was updated by the internal update
-							testPlugin.expectAllTestInputFieldValuesToEqual([otherValidValue, otherValidValue]);
-							// check that the metadata manager was updated by the internal update
-							expect(testPlugin.getCacheMetadata()?.[TEST_PROP]).toEqual(otherValidValue);
-							// check that the value of the IPF has only been set twice, once on user update and once on external update
-							testPlugin.expectAllTestInputFieldSpysToHaveBeenCalledTimes([2, 2]);
-							// check that the input field did update the metadata manager
-							testPlugin.expectMetadataManagerToHaveUpdatedTimes(1);
-						});
-					}
-				});
-			});
-		});
+		mountable.mount(document.createElement('div'));
+		mounted.push(mountable);
+		if (!mountable.inputField) {
+			throw new Error(`Failed to mount ${field}`);
+		}
+		return mountable.inputField;
 	}
 
-	for (const IPF_TEST of TEST_CONFIG) {
-		describe(`${IPF_TEST.type}`, () => {
-			for (const TEST_CASE of IPF_TEST.testCases) {
-				describe(TEST_CASE.declaration, () => {
-					runTestCase(IPF_TEST, TEST_CASE);
-				});
-			}
-		});
+	function externalUpdate(value: unknown): void {
+		const source = mb.metadataManager.getSource(BindTargetStorageType.FRONTMATTER)!;
+		mb.metadataManager.onExternalUpdate(source, TEST_FILE_PATH, { value });
 	}
+
+	for (const { fields, fallback, values, conversions = [], invalid = [] } of cases) {
+		for (const field of fields) {
+			describe(field, () => {
+				const readings = [
+					...values.map(value => [value, value]),
+					...conversions,
+					...[undefined, { nested: true }, ...invalid].map(value => [value, fallback]),
+				];
+				for (const [raw, expected] of readings) {
+					test(`reads ${JSON.stringify(raw)} as ${JSON.stringify(expected)} on update and mount`, () => {
+						const write = spyOn(mb.metadataManager, 'write');
+						const existing = mount(field);
+						if (raw === undefined) {
+							expect(existing.getValue()).toEqual(fallback);
+						}
+						// Start from a distinct value so an ignored reset cannot pass.
+						externalUpdate(values[0] === expected ? values[1] : values[0]);
+						externalUpdate(raw);
+						expect(existing.getValue()).toEqual(expected);
+						expect(mount(field).getValue()).toEqual(expected);
+						expect(write).not.toHaveBeenCalled();
+					});
+				}
+
+				for (const value of values) {
+					test(`shares the edit ${JSON.stringify(value)} with a second field in one write`, () => {
+						const first = mount(field);
+						const second = mount(field);
+						const write = spyOn(mb.metadataManager, 'write');
+						first.setValue(value);
+						expect(first.getValue()).toEqual(value);
+						expect(second.getValue()).toEqual(value);
+						expect(mb.getCacheMetadata()?.value).toEqual(value);
+						expect(write).toHaveBeenCalledTimes(1);
+					});
+				}
+
+				test('both fields prefer a local edit until the external write lock expires', async () => {
+					const first = mount(field);
+					const second = mount(field);
+					const [local, remote] = values;
+					externalUpdate(remote);
+					first.setValue(local);
+					externalUpdate(remote);
+					expect([first.getValue(), second.getValue(), mb.getCacheMetadata()?.value]).toEqual([
+						local,
+						local,
+						local,
+					]);
+
+					for (let i = 0; i < METADATA_CACHE_EXTERNAL_WRITE_LOCK_DURATION; i++) {
+						await mb.metadataManager.cycle();
+					}
+					externalUpdate(remote);
+					expect([first.getValue(), second.getValue(), mb.getCacheMetadata()?.value]).toEqual([
+						remote,
+						remote,
+						remote,
+					]);
+				});
+			});
+		}
+	}
+
+	test('editing one property preserves a sibling binding in the same note', () => {
+		const title = mount('text', 'title');
+		const author = mount('text', 'author');
+		author.setValue('Ada');
+		title.setValue('Notes');
+		expect(author.getValue()).toBe('Ada');
+		expect(mb.getCacheMetadata()).toEqual({ author: 'Ada', title: 'Notes' });
+	});
 });

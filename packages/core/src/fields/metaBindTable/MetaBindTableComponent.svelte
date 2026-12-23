@@ -15,7 +15,10 @@
 
 	let tableRows: MetaBindTableRow[] = $state([]);
 
-	export function updateTable(cells: MetaBindTableRow[]): void {
+	let invalid = $state(false);
+
+	export function updateTable(cells: MetaBindTableRow[], invalidValue = false): void {
+		invalid = invalidValue;
 		tableRows = cells;
 	}
 </script>
@@ -54,4 +57,7 @@
 	</table>
 </div>
 
-<Button onclick={() => table.addColumn()}>Add Row</Button>
+{#if invalid}
+	<p class="meta-bind-error">This property must be a list to add rows.</p>
+{/if}
+<Button disabled={invalid} onclick={() => table.addColumn()}>Add Row</Button>

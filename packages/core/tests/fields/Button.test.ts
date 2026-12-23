@@ -9,6 +9,7 @@ import {
 } from 'meta-bind-core/src/config/ButtonConfig';
 import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
 import { ButtonField } from 'meta-bind-core/src/fields/button/ButtonField';
+import { MetaBindJsError, MetaBindParsingError } from 'meta-bind-core/src/utils/errors/MetaBindErrors';
 import ButtonComponent from 'meta-bind-core/src/utils/components/ButtonComponent.svelte';
 import { mount, unmount } from 'svelte';
 import { TestMetaBind } from '../__mocks__/TestPlugin';
@@ -33,84 +34,112 @@ async function simplifiedRunAction(action: ButtonAction): Promise<void> {
 
 const buttonActionTests: Record<ButtonActionType, () => void> = {
 	[ButtonActionType.COMMAND]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.COMMAND,
-					command: 'test',
-				});
-			}).not.toThrow();
+		test('runs the configured Obsidian command', async () => {
+			const execute = spyOn(testPlugin.internal, 'executeCommandById');
+			await simplifiedRunAction({ type: ButtonActionType.COMMAND, command: 'editor:toggle-bold' });
+			expect(execute).toHaveBeenCalledWith('editor:toggle-bold');
 		});
 	},
 	[ButtonActionType.JS]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.JS,
-					file: 'someJSFile.js',
-					args: {
-						someArg: 'someValue',
-					},
-				});
-			}).not.toThrow();
+		test('rejects scripts before execution when JavaScript is disabled', async () => {
+			testPlugin.settings.enableJs = false;
+			const run = spyOn(testPlugin.internal, 'jsEngineRunFile');
+			await expect(simplifiedRunAction({ type: ButtonActionType.JS, file: 'script.js' })).rejects.toThrow(
+				MetaBindJsError,
+			);
+			expect(run).not.toHaveBeenCalled();
+		});
+
+		test('passes arguments and the calling note to the script', async () => {
+			const run = spyOn(testPlugin.internal, 'jsEngineRunFile');
+			await simplifiedRunAction({ type: ButtonActionType.JS, file: 'script.js', args: { amount: 3 } });
+			expect(run).toHaveBeenCalledWith(
+				'script.js',
+				testFilePath,
+				expect.objectContaining({ args: { amount: 3 } }),
+			);
 		});
 	},
 	[ButtonActionType.OPEN]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.OPEN,
-					link: '[[test/otherFile.md]]',
-					newTab: true,
-				});
-			}).not.toThrow();
+		test('opens the target of an aliased link in a new tab', async () => {
+			const open = spyOn(testPlugin.file, 'open');
+			await simplifiedRunAction({
+				type: ButtonActionType.OPEN,
+				link: '[[test/otherFile.md|Other]]',
+				newTab: true,
+			});
+			expect(open).toHaveBeenCalledWith('test/otherFile.md', testFilePath, true);
 		});
 	},
 	[ButtonActionType.INPUT]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.INPUT,
-					str: 'some string',
-				});
-			}).not.toThrow();
+		test('leaves the focused button alone when no editor is active', async () => {
+			const button = document.createElement('button');
+			button.textContent = 'Insert';
+			document.body.append(button);
+			try {
+				button.focus();
+				await simplifiedRunAction({ type: ButtonActionType.INPUT, str: 'text' });
+				expect(button.textContent).toBe('Insert');
+			} finally {
+				button.remove();
+			}
+		});
+
+		test('replaces only the selection and notifies the editor', async () => {
+			const input = document.createElement('input');
+			document.body.append(input);
+			try {
+				input.value = 'hello world!';
+				input.focus();
+				input.setSelectionRange(6, 11);
+				const edits: string[] = [];
+				input.addEventListener('input', () => edits.push(input.value));
+				await simplifiedRunAction({ type: ButtonActionType.INPUT, str: 'Ada' });
+				expect(edits).toEqual(['hello Ada!']);
+			} finally {
+				input.remove();
+			}
+		});
+
+		test('ignores a focused control without a text selection', async () => {
+			const input = document.createElement('input');
+			input.type = 'number';
+			input.value = '12';
+			document.body.append(input);
+			try {
+				input.focus();
+				await simplifiedRunAction({ type: ButtonActionType.INPUT, str: '3' });
+				expect(input.value).toBe('12');
+			} finally {
+				input.remove();
+			}
 		});
 	},
 	[ButtonActionType.SLEEP]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.SLEEP,
-					ms: 100,
-				});
-			}).not.toThrow();
+		test('keeps the action pending across an event loop turn', async () => {
+			const nextTurn = Bun.sleep(0);
+			let finished = false;
+			const action = simplifiedRunAction({ type: ButtonActionType.SLEEP, ms: 10 }).then(() => {
+				finished = true;
+			});
+			await nextTurn;
+			expect(finished).toBeFalse();
+			await action;
 		});
 	},
 	[ButtonActionType.TEMPLATER_CREATE_NOTE]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.TEMPLATER_CREATE_NOTE,
-					templateFile: 'template/file.md',
-					folderPath: 'folderPath',
-					fileName: 'fileName',
-					openNote: false,
-				});
-			}).not.toThrow();
+		test('creates the templated note in the requested folder', async () => {
+			await simplifiedRunAction({
+				type: ButtonActionType.TEMPLATER_CREATE_NOTE,
+				templateFile: 'template/file.md',
+				folderPath: 'notes',
+				fileName: 'today',
+				openNote: false,
+			});
+			expect(await testPlugin.file.exists('notes/today.md')).toBeTrue();
 		});
 	},
 	[ButtonActionType.UPDATE_METADATA]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.UPDATE_METADATA,
-					bindTarget: 'testProp',
-					evaluate: false,
-					value: 'testValue',
-				});
-			}).not.toThrow();
-		});
-
 		test('updates metadata', async () => {
 			await simplifiedRunAction({
 				type: ButtonActionType.UPDATE_METADATA,
@@ -146,17 +175,6 @@ const buttonActionTests: Record<ButtonActionType, () => void> = {
 		});
 	},
 	[ButtonActionType.CREATE_NOTE]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.CREATE_NOTE,
-					folderPath: 'test',
-					fileName: 'otherFile',
-					openNote: false,
-				});
-			}).not.toThrow();
-		});
-
 		test('creates the note', async () => {
 			await simplifiedRunAction({
 				type: ButtonActionType.CREATE_NOTE,
@@ -406,23 +424,32 @@ const buttonActionTests: Record<ButtonActionType, () => void> = {
 		});
 	},
 	[ButtonActionType.INLINE_JS]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
-					type: ButtonActionType.INLINE_JS,
-					code: `console.log('test')`,
-				});
-			}).not.toThrow();
+		test('runs inline code in the calling note', async () => {
+			const run = spyOn(testPlugin.internal, 'jsEngineRunCode');
+			await simplifiedRunAction({ type: ButtonActionType.INLINE_JS, code: 'return 42' });
+			expect(run).toHaveBeenCalledWith('return 42', testFilePath, expect.anything());
 		});
 	},
 	[ButtonActionType.RUN_TEMPLATER_FILE]: () => {
-		test('does not throw', () => {
-			expect(async () => {
-				await simplifiedRunAction({
+		test('reports a missing template before evaluating it', async () => {
+			spyOn(testPlugin.file, 'getPathByName').mockReturnValue(undefined);
+			const evaluate = spyOn(testPlugin.internal, 'evaluateTemplaterTemplate');
+			await expect(
+				simplifiedRunAction({
 					type: ButtonActionType.RUN_TEMPLATER_FILE,
-					templateFile: 'test',
-				});
-			}).not.toThrow();
+					templateFile: 'missing.md',
+				}),
+			).rejects.toThrow(MetaBindParsingError);
+			expect(evaluate).not.toHaveBeenCalled();
+		});
+
+		test('resolves a template link and evaluates it against the calling note', async () => {
+			const evaluate = spyOn(testPlugin.internal, 'evaluateTemplaterTemplate');
+			await simplifiedRunAction({
+				type: ButtonActionType.RUN_TEMPLATER_FILE,
+				templateFile: '[[templates/daily.md]]',
+			});
+			expect(evaluate).toHaveBeenCalledWith('templates/daily.md', testFilePath);
 		});
 	},
 };

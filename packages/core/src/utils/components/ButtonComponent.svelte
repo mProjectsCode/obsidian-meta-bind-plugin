@@ -51,12 +51,16 @@
 </script>
 
 <button
-	class="mb-button-inner"
-	class:mod-cta={variant === ButtonStyleType.PRIMARY}
-	class:mod-destructive={variant === ButtonStyleType.DESTRUCTIVE}
-	class:mod-plain={variant === ButtonStyleType.PLAIN}
-	class:disabled={disabled}
-	class:mb-error={error}
+	class={[
+		'mb-button-inner',
+		{
+			'mod-cta': variant === ButtonStyleType.PRIMARY,
+			'mod-destructive': variant === ButtonStyleType.DESTRUCTIVE,
+			'mod-plain': variant === ButtonStyleType.PLAIN,
+			disabled,
+			'mb-error': error,
+		},
+	]}
 	style={cssStyle}
 	style:background-image={backgroundImage ? `url("${backgroundImage}")` : undefined}
 	aria-label={tooltip}

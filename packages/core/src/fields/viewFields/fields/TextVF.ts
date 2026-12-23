@@ -83,13 +83,16 @@ export class TextVF extends AbstractViewField<string> {
 
 		if (this.renderMarkdown) {
 			this.markdownUnloadCallback?.();
-			this.mb.domHelpers.empty(container);
-
-			this.markdownUnloadCallback = await this.mountable.mb.internal.renderMarkdown(
-				text,
-				container,
-				this.mountable.getFilePath(),
-			);
+			this.markdownUnloadCallback = undefined;
+			// Each render owns its DOM, even if a previous render finishes later.
+			const content = container.ownerDocument.createElement('div');
+			container.replaceChildren(content);
+			const unload = await this.mb.internal.renderMarkdown(text, content, this.mountable.getFilePath());
+			if (!this.isMounted() || content.parentElement !== container) {
+				unload();
+				return;
+			}
+			this.markdownUnloadCallback = unload;
 		} else {
 			container.innerText = text;
 		}
@@ -98,5 +101,6 @@ export class TextVF extends AbstractViewField<string> {
 	protected onUnmount(): void {
 		super.onUnmount();
 		this.markdownUnloadCallback?.();
+		this.markdownUnloadCallback = undefined;
 	}
 }

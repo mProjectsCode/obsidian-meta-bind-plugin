@@ -175,8 +175,10 @@
 						input.focus();
 					}
 				}}
-				onkeydown={onResultKey}>{picker.multiple ? 'Add' : 'Use'} “{custom}”</button
+				onkeydown={onResultKey}
 			>
+				{picker.multiple ? 'Add' : 'Use'} “{custom}”
+			</button>
 		{:else if filtered.length === 0}
 			<div class="suggestion-empty" role="status">No matching options</div>
 		{/if}
@@ -189,8 +191,8 @@
 	{/if}
 	<Button onclick={onClose}>Cancel</Button>
 	{#if picker.multiple}
-		<Button variant={ButtonStyleType.PRIMARY} disabled={changeCount === 0} onclick={apply}
-			>Apply ({changeCount})</Button
-		>
+		<Button variant={ButtonStyleType.PRIMARY} disabled={changeCount === 0} onclick={apply}>
+			Apply ({changeCount})
+		</Button>
 	{/if}
 </ModalButtonGroup>

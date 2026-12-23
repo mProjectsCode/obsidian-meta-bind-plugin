@@ -25,7 +25,7 @@
 	name="File path: {action.templateFile || 'default'}"
 	description="The path to the templater file, relative to the vault root."
 >
-	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFilePath()} tooltip="Select from vault"
-		>Change</Button
-	>
+	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFilePath()} tooltip="Select from vault">
+		Change
+	</Button>
 </SettingComponent>

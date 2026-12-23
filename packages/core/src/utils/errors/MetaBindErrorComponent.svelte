@@ -11,10 +11,10 @@
 {#if error instanceof MetaBindError}
 	<div class="mb-card mb-card-full-width markdown-rendered">
 		<h6>
-			<span class={error.errorLevel === ErrorLevel.WARNING ? 'mb-warning-text' : 'mb-error-text'}
-				>{error.errorLevel}
-				[{error.getErrorType()}]</span
-			>
+			<span class={error.errorLevel === ErrorLevel.WARNING ? 'mb-warning-text' : 'mb-error-text'}>
+				{error.errorLevel}
+				[{error.getErrorType()}]
+			</span>
 			- {error.effect}
 		</h6>
 		{#if error.positionContext}

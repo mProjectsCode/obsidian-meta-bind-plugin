@@ -35,8 +35,7 @@
 <div role="radiogroup" aria-label="Select an option">
 	{#each options as option (option.value)}
 		<label
-			class="mb-select-input-element"
-			class:is-selected={option.value === value}
+			class={['mb-select-input-element', { 'is-selected': option.value === value }]}
 			data-value={stringifyLiteral(option.value)}
 		>
 			<input

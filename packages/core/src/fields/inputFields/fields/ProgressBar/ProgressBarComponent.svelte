@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { InputFieldSvelteProps } from 'meta-bind-core/src/fields/inputFields/InputFieldSvelteWrapper';
 	import { clamp, remapRange } from 'meta-bind-core/src/utils/Utils';
+	import { onMount } from 'svelte';
+	import { on } from 'svelte/events';
 
 	const props: InputFieldSvelteProps<number> & {
 		minValue: number;
@@ -15,6 +17,8 @@
 	let progressBarEl: HTMLDivElement;
 	let keydownAcceleration: number = 0;
 	let accelerationTimer: number | undefined = undefined;
+
+	onMount(() => on(window, 'touchmove', updateValueOnEvent, { passive: false }));
 
 	export function setValue(v: number): void {
 		value = v;
@@ -101,11 +105,10 @@
 </script>
 
 <svelte:window
-	on:touchmove|nonpassive={updateValueOnEvent}
-	on:touchcancel={onDragEnd}
-	on:touchend={onDragEnd}
-	on:mousemove={updateValueOnEvent}
-	on:mouseup={onDragEnd}
+	ontouchcancel={onDragEnd}
+	ontouchend={onDragEnd}
+	onmousemove={updateValueOnEvent}
+	onmouseup={onDragEnd}
 />
 
 <div

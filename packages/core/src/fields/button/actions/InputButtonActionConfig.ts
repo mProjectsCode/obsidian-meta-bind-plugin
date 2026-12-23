@@ -28,7 +28,12 @@ export class InputButtonActionConfig extends AbstractButtonActionConfig<InputBut
 			return;
 		}
 
-		activeElement.setRangeText(action.str, activeElement.selectionStart!, activeElement.selectionEnd!, 'end');
+		const { selectionStart, selectionEnd } = activeElement;
+		if (selectionStart === null || selectionEnd === null) {
+			return;
+		}
+
+		activeElement.setRangeText(action.str, selectionStart, selectionEnd, 'end');
 		activeElement.dispatchEvent(new activeWindow.Event('input', { bubbles: true }));
 	}
 

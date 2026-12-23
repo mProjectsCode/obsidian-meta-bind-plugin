@@ -24,7 +24,7 @@
 </script>
 
 <SettingComponent name="JS file" description="The JavaScript file to run.">
-	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFilePath()} tooltip="Select from vault"
-		>Change</Button
-	>
+	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFilePath()} tooltip="Select from vault">
+		Change
+	</Button>
 </SettingComponent>

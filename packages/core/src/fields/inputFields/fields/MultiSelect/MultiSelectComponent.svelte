@@ -33,8 +33,7 @@
 <div role="group" aria-label="Select options">
 	{#each options as option (option.value)}
 		<label
-			class="mb-select-input-element mb-mod-multi"
-			class:is-selected={value.includes(option.value)}
+			class={['mb-select-input-element mb-mod-multi', { 'is-selected': value.includes(option.value) }]}
 			data-value={stringifyLiteral(option.value)}
 		>
 			<input

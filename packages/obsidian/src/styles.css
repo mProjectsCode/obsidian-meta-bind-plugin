@@ -182,7 +182,11 @@ span.cm-inline-code.mb-inline-widget-rendered {
 	margin: 0;
 }
 
-div.mb-view-wrapper.mb-view-markdown > p {
+div.mb-view-wrapper.mb-view-markdown > div {
+	display: contents;
+}
+
+div.mb-view-wrapper.mb-view-markdown > div > p {
 	margin: 0;
 	display: inline-block;
 }

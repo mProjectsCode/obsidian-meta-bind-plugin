@@ -85,6 +85,7 @@ export function bindTargetToString(a: BindTargetDeclaration | undefined): string
 }
 
 export class MetadataManager {
+	private readonly syncing = new WeakSet<IMetadataCacheItem>();
 	private readonly pendingPaths = new Map<string, Set<() => void>>();
 	sources: Map<string, MetadataSource>;
 	defaultSource: string;
@@ -370,15 +371,26 @@ export class MetadataManager {
 
 		const results = await Promise.allSettled(
 			source.getCacheItems().map(async cacheItem => {
+				// Interval ticks may overlap while the host is saving a note.
+				if (this.syncing.has(cacheItem)) {
+					return;
+				}
 				source.onCycle(cacheItem);
 
-				// if the cache is dirty, sync the changes to the external source
 				if (cacheItem.dirty) {
+					this.syncing.add(cacheItem);
+					// A write during the save will mark the item dirty again.
+					cacheItem.dirty = false;
 					try {
 						await source.syncExternal(cacheItem);
-						cacheItem.dirty = false;
 					} catch (e) {
+						cacheItem.dirty = true;
 						console.warn(`failed to sync changes to external source for ${source.id}`, e);
+					} finally {
+						this.syncing.delete(cacheItem);
+					}
+					if (cacheItem.dirty) {
+						return;
 					}
 				}
 				// decrease the external write lock duration
@@ -411,6 +423,8 @@ export class MetadataManager {
 
 		for (const cacheItem of markedForDelete) {
 			if (
+				!cacheItem.dirty &&
+				!this.syncing.has(cacheItem) &&
 				cacheItem.subscriptions.length === 0 &&
 				cacheItem.cyclesWithoutListeners > METADATA_CACHE_INACTIVE_CYCLE_THRESHOLD &&
 				source.shouldDelete(cacheItem)

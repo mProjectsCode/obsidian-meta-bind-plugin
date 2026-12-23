@@ -27,7 +27,8 @@
 	}
 
 	function selectCellKey(event: KeyboardEvent, date: number): void {
-		if (event.key === ' ') {
+		if (event.key === ' ' || event.key === 'Enter') {
+			event.preventDefault();
 			selectCell(date);
 		}
 	}
@@ -45,16 +46,22 @@
 	<div class="mb-calendar-content">
 		{#each cells as value, index (index)}
 			<div
-				class="mb-calendar-cell"
 				onclick={() => selectCell(value)}
 				onkeydown={event => selectCellKey(event, value)}
 				role="button"
-				tabindex="0"
-				class:mb-calendar-highlight={value}
-				class:mb-calendar-content-cell={value}
-				class:mb-calendar-selected={selectedDate?.year() === year &&
-					selectedDate?.month() === month &&
-					selectedDate?.date() === value}
+				tabindex={value ? 0 : -1}
+				aria-hidden={!value}
+				class={[
+					'mb-calendar-cell',
+					{
+						'mb-calendar-highlight': value,
+						'mb-calendar-content-cell': value,
+						'mb-calendar-selected':
+							selectedDate?.year() === year &&
+							selectedDate?.month() === month &&
+							selectedDate?.date() === value,
+					},
+				]}
 			>
 				<span class="mb-calendar-cell-text">{value || ''}</span>
 			</div>

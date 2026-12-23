@@ -151,11 +151,10 @@
 	</button>
 {/snippet}
 
-<div class:mb-inline-list={inline} class:mb-list-items={!inline} role="list">
+<div class={inline ? 'mb-inline-list' : 'mb-list-items'} role="list">
 	{#each value as entry, i (i)}
 		<div
-			class:mb-inline-list-item={inline}
-			class:mb-list-item={!inline}
+			class={inline ? 'mb-inline-list-item' : 'mb-list-item'}
 			oncontextmenu={event => showActions(event, i)}
 			role="listitem"
 			data-value={stringifyLiteral(entry)}
@@ -212,10 +211,13 @@
 			{/if}
 			{#if controls.limit !== undefined}
 				<span
-					class="mb-content-limit-indicator"
-					class:mb-content-limit-indicator-overflow={newItem.length > controls.limit}
-					>{getLimitString(newItem.length, controls.limit)}</span
+					class={[
+						'mb-content-limit-indicator',
+						{ 'mb-content-limit-indicator-overflow': newItem.length > controls.limit },
+					]}
 				>
+					{getLimitString(newItem.length, controls.limit)}
+				</span>
 			{/if}
 		{/if}
 		<div class="mb-list-actions">

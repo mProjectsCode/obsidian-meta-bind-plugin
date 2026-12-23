@@ -1,4 +1,4 @@
-import { afterEach, expect, spyOn, test } from 'bun:test';
+import { afterEach, expect, setSystemTime, spyOn, test } from 'bun:test';
 import { RenderChildType } from 'meta-bind-core/src/config/APIConfigs';
 import { InputFieldType } from 'meta-bind-core/src/config/FieldConfigs';
 import { SuggesterOption } from 'meta-bind-core/src/fields/inputFields/fields/Suggester/SuggesterHelper';
@@ -9,6 +9,7 @@ import {
 	getSuggestedInputFields,
 	propertyToBindTarget,
 } from 'meta-bind-core/src/modals/modalContents/inputFieldBuilder/InputFieldBuilder';
+import { setFirstWeekday } from 'meta-bind-core/src/utils/DatePickerUtils';
 import { flushSync } from 'svelte';
 import { TEST_FILE_PATH, TestMetaBind } from '../__mocks__/TestPlugin';
 
@@ -77,6 +78,38 @@ function mountModals(mb: TestMetaBind): HTMLElement {
 	});
 	return host;
 }
+
+test('selecting an image saves the vault path and displays the resolved image', () => {
+	const mb = new TestMetaBind();
+	const modal = mountModals(mb);
+	const path = 'assets/cover.png';
+	spyOn(mb.internal, 'getImageSuggesterOptions').mockReturnValue([new SuggesterOption(path, path)]);
+	spyOn(mb.internal, 'imagePathToUri').mockImplementation(value => 'app://vault/' + value);
+	const field = mountField(mb, 'INPUT[imageSuggester:cover]');
+	buttonWithText(field, 'No image selected. Click to select.').click();
+	flushSync();
+	modal.querySelector<HTMLImageElement>('img')!.click();
+	flushSync();
+
+	expect(mb.api.getMetadata(metadata(mb, 'cover'))).toBe(path);
+	expect(field.querySelector('img')?.getAttribute('src')).toBe('app://vault/assets/cover.png');
+});
+
+test('adding an image appends it to the existing gallery in display order', () => {
+	const mb = new TestMetaBind();
+	const modal = mountModals(mb);
+	const gallery = metadata(mb, 'gallery');
+	mb.api.setMetadata(gallery, ['first.png']);
+	spyOn(mb.internal, 'getImageSuggesterOptions').mockReturnValue([new SuggesterOption('second.png', 'second.png')]);
+	const field = mountField(mb, 'INPUT[imageListSuggester:gallery]');
+	buttonWithText(field, 'Add new image').click();
+	flushSync();
+	modal.querySelector<HTMLImageElement>('img')!.click();
+	flushSync();
+
+	expect(mb.api.getMetadata(gallery)).toEqual(['first.png', 'second.png']);
+	expect(Array.from(field.querySelectorAll('img'), image => image.alt)).toEqual(['first.png', 'second.png']);
+});
 
 test('list suggester applies several choices and preserves choices added while the picker was open', () => {
 	const mb = new TestMetaBind();
@@ -664,5 +697,84 @@ test('the builder suggests native date controls only for compatible values', () 
 	expect(getSuggestedInputFields('2026-12-05T09:00')[0]).toBe(InputFieldType.DATE_TIME);
 	for (const value of ['2026-02-29', '2026-12-05 plans', '2026-12-05T09:00Z', '2026-12-05T09:00+02:00']) {
 		expect(getSuggestedInputFields(value)[0]).toBe(InputFieldType.TEXT);
+	}
+});
+
+function openCalendar(mb: TestMetaBind, date: string) {
+	const modal = mountModals(mb);
+	const due = metadata(mb, 'due');
+	mb.api.setMetadata(due, date);
+	const field = mountField(mb, 'INPUT[datePicker:due]');
+	const trigger = field.querySelector<HTMLElement>('[role="button"]')!;
+	trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+	flushSync();
+	const days = () => Array.from(modal.querySelectorAll<HTMLElement>('.mb-calendar-content-cell'));
+	return { due, field, trigger, modal, days };
+}
+
+test('date navigation crosses the year boundary without committing until a leap day is chosen', () => {
+	const mb = new TestMetaBind();
+	mb.settings.preferredDateFormat = 'DD/MM/YYYY';
+	const { due, field, modal, days } = openCalendar(mb, '31/12/2023');
+	expect(modal.querySelector('.mb-calendar-selected')?.textContent).toBe('31');
+	for (const label of ['Next', 'Prev', 'Next', 'Next']) {
+		buttonWithText(modal, label).click();
+		flushSync();
+	}
+	expect(mb.api.getMetadata(due)).toBe('31/12/2023');
+	expect(days()).toHaveLength(29);
+	days()[28]!.click();
+	flushSync();
+	expect(mb.api.getMetadata(due)).toBe('29/02/2024');
+	expect(field.textContent).toContain('29/02/2024');
+	expect(modal.querySelector('.mb-calendar')).toBeNull();
+});
+
+test.each(['Enter', ' '])('calendar days accept the %j key after a year edit', key => {
+	const mb = new TestMetaBind();
+	const { due, modal, days } = openCalendar(mb, '2024-02-29');
+	const year = modal.querySelector<HTMLInputElement>('input[type=number]')!;
+	year.value = '2025';
+	year.dispatchEvent(new Event('input', { bubbles: true }));
+	flushSync();
+	expect(days()).toHaveLength(28);
+	days()[27]!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+	flushSync();
+	expect(mb.api.getMetadata(due)).toBe('2025-02-28');
+});
+
+test('a cleared date can be set to today from the reopened picker', () => {
+	setSystemTime(new Date(2026, 8, 7, 12));
+	try {
+		const mb = new TestMetaBind();
+		const { due, trigger, modal } = openCalendar(mb, '2024-01-01');
+		buttonWithText(modal, 'Set no Date').click();
+		flushSync();
+		expect(mb.api.getMetadata(due)).toBeNull();
+		expect(trigger.textContent).toContain('none');
+		trigger.click();
+		flushSync();
+		expect(modal.querySelector('.mb-calendar-selected')).toBeNull();
+		buttonWithText(modal, 'Set to Now').click();
+		flushSync();
+		expect(mb.api.getMetadata(due)).toBe('2026-09-07');
+	} finally {
+		setSystemTime();
+	}
+});
+
+test('a Sunday-first calendar aligns the first day and skips blank cells during keyboard navigation', () => {
+	const mb = new TestMetaBind();
+	setFirstWeekday('Sunday');
+	try {
+		const { modal } = openCalendar(mb, '2024-02-01');
+		expect(modal.querySelector('.mb-calendar-header-cell')?.textContent).toBe('Su');
+		const cells = Array.from(modal.querySelectorAll<HTMLElement>('.mb-calendar-content [role="button"]'));
+		expect(cells[4]?.textContent).toBe('1');
+		expect(cells.filter(cell => cell.tabIndex === 0)).toHaveLength(29);
+		buttonWithText(modal, 'Set no Date').click();
+		flushSync();
+	} finally {
+		setFirstWeekday(mb.settings.firstWeekday);
 	}
 });

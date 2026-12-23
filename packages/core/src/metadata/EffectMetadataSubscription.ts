@@ -19,6 +19,8 @@ export class EffectMetadataSubscription implements IMetadataSubscription {
 	readonly dependencySignals: Signal<unknown>[];
 
 	readonly dependencySubscriptions: MetadataSubscription[];
+	private readonly removeListeners: (() => void)[] = [];
+	private unsubscribed = false;
 
 	readonly effectFunction: EffectFunction;
 
@@ -57,7 +59,8 @@ export class EffectMetadataSubscription implements IMetadataSubscription {
 				this.metadataManager.subscribe(dependencyId, signal, dependency, () => this.delete()),
 			);
 
-			signal.registerListener({ callback: () => void this.runEffect() });
+			const listener = signal.registerListener({ callback: () => void this.runEffect() });
+			this.removeListeners.push(() => signal.unregisterListener(listener));
 		}
 
 		void this.runEffect();
@@ -83,6 +86,14 @@ export class EffectMetadataSubscription implements IMetadataSubscription {
 	 * Unsubscribes from the cache.
 	 */
 	public unsubscribe(): void {
+		if (this.unsubscribed) {
+			return;
+		}
+		this.unsubscribed = true;
+		for (const remove of this.removeListeners) {
+			remove();
+		}
+
 		for (const dependencySubscription of this.dependencySubscriptions) {
 			dependencySubscription.unsubscribe();
 		}
@@ -113,6 +124,9 @@ export class EffectMetadataSubscription implements IMetadataSubscription {
 	 * Called by the metadata manager when it wants to delete the subscription.
 	 */
 	public delete(): void {
+		if (this.deleted || this.unsubscribed) {
+			return;
+		}
 		this.deleted = true;
 		for (const dependencySubscription of this.dependencySubscriptions) {
 			if (!dependencySubscription.deleted) {
@@ -120,7 +134,7 @@ export class EffectMetadataSubscription implements IMetadataSubscription {
 			}
 		}
 
-		this.onDelete();
 		this.unsubscribe();
+		this.onDelete();
 	}
 }

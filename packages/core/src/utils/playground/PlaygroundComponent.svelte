@@ -111,9 +111,9 @@
 
 	<h3>Bind Targets</h3>
 	<p>
-		<a href="https://moritzjung.dev/obsidian-meta-bind-plugin-docs/guides/inputfields/#binding-to-metadata"
-			>Bind Targets</a
-		>
+		<a href="https://moritzjung.dev/obsidian-meta-bind-plugin-docs/guides/inputfields/#binding-to-metadata">
+			Bind Targets
+		</a>
 		let the plugin know what frontmatter properties to bind
 		<a href={DocsUtils.linkToInputFields()}>Input Fields</a>
 		and

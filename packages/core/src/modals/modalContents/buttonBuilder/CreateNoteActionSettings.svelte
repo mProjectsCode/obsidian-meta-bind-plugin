@@ -22,9 +22,9 @@
 </script>
 
 <SettingComponent name="Folder: {action.folderPath || 'none'}" description="The folder to create a new note in.">
-	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFolderPath()} tooltip="Select from vault"
-		>Change</Button
-	>
+	<Button variant={ButtonStyleType.PRIMARY} onclick={() => changeFolderPath()} tooltip="Select from vault">
+		Change
+	</Button>
 </SettingComponent>
 
 <SettingComponent name="File name: {action.fileName || 'default'}" description="The file name of the new note.">

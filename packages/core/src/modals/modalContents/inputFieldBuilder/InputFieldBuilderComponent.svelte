@@ -216,9 +216,9 @@
 				onchange={event => (type = event.currentTarget.value as InputFieldType)}
 			>
 				<optgroup label="Suggested">
-					{#each suggested as fieldType (fieldType)}<option value={fieldType}
-							>{inputFieldTypeLabel(fieldType)}</option
-						>{/each}
+					{#each suggested as fieldType (fieldType)}<option value={fieldType}>
+							{inputFieldTypeLabel(fieldType)}
+						</option>{/each}
 				</optgroup>
 				<optgroup label="Other types">
 					{#each allowedTypes.filter(fieldType => !suggested.includes(fieldType)) as fieldType (fieldType)}
@@ -294,6 +294,8 @@
 			if (options.onSubmit(declaration, placement) !== false) {
 				onClose();
 			}
-		}}>{options.declaration ? 'Save field' : 'Insert field'}</Button
+		}}
 	>
+		{options.declaration ? 'Save field' : 'Insert field'}
+	</Button>
 </ModalButtonGroup>
