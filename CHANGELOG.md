@@ -6,6 +6,11 @@ New Features
 
 - Added `optionSource` to select and suggester input fields, including inline, list, and image variants. It generates options from vault files, folders, or tags and supports filters such as folder path, file extension, and file tag.
 - Added `options(value => label, value)` to define multiple options in one input field argument. A value without a label doubles as its display label.
+- Added multi-item picking for list suggesters and a shared editor for inline lists and inline list suggesters. Clearing a list asks for confirmation.
+- Added property-backed option sources, including choices from a note selected by another field.
+- Added `appearance(plain)` for text, textarea, number, inline select, suggester, date, date picker, time, and date time fields.
+- Added **Prefer plain input fields** to use plain styling by default on supported fields. Use `appearance(default)` to override it on an individual field.
+- Added the **Insert or edit input field** command to configure a field from an existing property and preview the values it writes.
 
 Changes
 
@@ -13,11 +18,17 @@ Changes
 - Deferred rebuilding inline widgets during input method editor (IME) composition [#667](https://github.com/mProjectsCode/obsidian-meta-bind-plugin/issues/667)
 - Preserved blank lines when parsing `meta-bind` code blocks for syntax highlighting
 - Suggester fields now show each option value only once
+- Input fields protect existing lists from scalar writes and prevent edits that would discard objects or nested lists.
+- The input field builder warns when a list field would replace an existing single value.
 
 Bug Fixes
 
 - Inline buttons that are already rendered stay usable when their defining button block unloads [#542](https://github.com/mProjectsCode/obsidian-meta-bind-plugin/issues/542)
 - Fixed `image` view fields failing to display vault images linked by filename or by a path relative to the note
+- Fixed escaped double quotes in quoted input field arguments
+- Fixed editing a `meta-bind` code block in a note with CRLF line endings
+- Fixed the option picker counting unchanged selections as changes
+- Fixed slider fields not showing their filled track on Obsidian versions that use `--slider-fill-ratio`
 
 Misc
 

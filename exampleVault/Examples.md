@@ -17,6 +17,10 @@ number2: 16
 time:
 ---
 
+## Plain Appearance
+
+See [[Input Fields/Plain Appearance|Plain Appearance]] to compare the default and plain styles side by side.
+
 ## Fields Work Everywhere
 
 Input and view fields work in the top level and in 

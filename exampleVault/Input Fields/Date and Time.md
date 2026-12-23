@@ -30,3 +30,10 @@ INPUT[time(showcase):time]
 ```meta-bind
 INPUT[dateTime(showcase):dateTime]
 ```
+
+### Plain appearance
+
+- Date `INPUT[date(appearance(plain)):date1]`
+- Date picker `INPUT[datePicker(appearance(plain)):date2]`
+- Time `INPUT[time(appearance(plain)):time]`
+- Date and time `INPUT[dateTime(appearance(plain)):dateTime]`

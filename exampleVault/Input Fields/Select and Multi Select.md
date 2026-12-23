@@ -11,7 +11,17 @@ multiSelect3:
   - 1
   - 
   - false
-select2: 
+topics:
+  - Writing
+  - Editing
+  - Publishing
+choiceClasses:
+  - full-width
+  - Wednesday
+select2:
+selectedTopics:
+  - Writing
+  - Editing
 ---
 
 ### Select
@@ -66,3 +76,23 @@ option(null, option 3),
 showcase
 ):multiSelect3]
 ```
+
+### Searchable list suggester
+
+Use a list suggester to search and pick several values in one pass. With `allowOther`, you can also type a new value and choose **Add**.
+
+```meta-bind
+INPUT[listSuggester(allowOther, optionSource('property target:topics'), showcase):selectedTopics]
+```
+
+The inline variant edits the same list through its pencil button.
+
+`INPUT[inlineListSuggester(allowOther, optionSource('property target:topics')):selectedTopics]`
+
+Use `property target:"Configuration#topics"` to read a list from a configuration note. Use `property target:milestones of:project` to read the milestones list from the note stored in the current note's `project` property.
+
+### Edit an item in a list
+
+Bind to `choiceClasses[1]` to edit the second item while keeping the first item in the list.
+
+`INPUT[inlineSelect(options(Monday, Tuesday, Wednesday, Thursday, Friday), appearance(plain)):choiceClasses[1]]`
