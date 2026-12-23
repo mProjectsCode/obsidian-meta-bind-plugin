@@ -15,6 +15,7 @@ import { createMarkdownRenderChildWidgetEditorPlugin } from 'meta-bind-obsidian/
 import { DependencyManager } from 'meta-bind-obsidian/src/dependencies/DependencyManager';
 import { Version } from 'meta-bind-obsidian/src/dependencies/Version';
 import { createEditorMenu } from 'meta-bind-obsidian/src/EditorMenu';
+import { openInputFieldEditor } from 'meta-bind-obsidian/src/InputFieldEditor';
 import type ObsMetaBindPlugin from 'meta-bind-obsidian/src/main';
 import { ObsAPI } from 'meta-bind-obsidian/src/ObsAPI';
 import { ObsFileAPI } from 'meta-bind-obsidian/src/ObsFileAPI';
@@ -88,8 +89,8 @@ export class ObsMetaBind extends MetaBind<ObsComponents> {
 
 		if (this.getSettings().enableEditorRightClickMenu) {
 			this.plugin.registerEvent(
-				this.app.workspace.on('editor-menu', (menu, editor) => {
-					createEditorMenu(menu, editor, this);
+				this.app.workspace.on('editor-menu', (menu, editor, info) => {
+					createEditorMenu(menu, editor, this, info.file);
 				}),
 			);
 		}
@@ -252,6 +253,20 @@ export class ObsMetaBind extends MetaBind<ObsComponents> {
 	}
 
 	private addCommands(): void {
+		this.plugin.addCommand({
+			id: 'configure-input-field',
+			name: 'Insert or edit input field',
+			editorCheckCallback: (checking, editor, info) => {
+				if (!info.file) {
+					return false;
+				}
+				if (!checking) {
+					openInputFieldEditor(this, editor, info.file);
+				}
+				return true;
+			},
+		});
+
 		this.plugin.addCommand({
 			id: 'open-docs',
 			name: 'Open docs',

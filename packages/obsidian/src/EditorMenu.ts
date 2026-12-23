@@ -2,11 +2,12 @@ import {
 	createInputFieldInsertExamples,
 	createViewFieldInsertExamples,
 } from 'meta-bind-core/src/utils/InputFieldExamples';
+import { hasInputFieldAtCursor, openInputFieldEditor } from 'meta-bind-obsidian/src/InputFieldEditor';
 import type { ObsMetaBind } from 'meta-bind-obsidian/src/ObsMB';
-import type { Editor, Menu } from 'obsidian';
+import type { Editor, Menu, TFile } from 'obsidian';
 import { stringifyYaml } from 'obsidian';
 
-export function createEditorMenu(menu: Menu, editor: Editor, mb: ObsMetaBind): void {
+export function createEditorMenu(menu: Menu, editor: Editor, mb: ObsMetaBind, file: TFile | null): void {
 	const inputFieldExamples = createInputFieldInsertExamples(mb);
 	const viewFieldExamples = createViewFieldInsertExamples(mb);
 
@@ -15,6 +16,13 @@ export function createEditorMenu(menu: Menu, editor: Editor, mb: ObsMetaBind): v
 		mbItem.setIcon('blocks');
 
 		const mbSubmenu = mbItem.setSubmenu();
+
+		if (file) {
+			mbSubmenu.addItem(item => {
+				item.setTitle(hasInputFieldAtCursor(editor) ? 'Edit input field…' : 'Insert input field…');
+				item.onClick(() => openInputFieldEditor(mb, editor, file));
+			});
+		}
 
 		mbSubmenu.addItem(ipfItem => {
 			ipfItem.setTitle('Input field');
